@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 and 1 done, Phase 2 in progress.**
+Status: **plan approved 2026-12-23. Phases 0 to 2 done, Phase 3 is next.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -111,7 +111,7 @@ These are notifications made on the device. They work offline.
 2. Drinks left = amount left ÷ usual cup, rounded up.
 3. Gap = time left ÷ drinks left, kept between 45 and 180 minutes.
 4. Next reminder = last drink or last reminder, whichever is later, plus the gap.
-5. Logging, undoing or changing settings recalculates it.
+5. Logging, undoing or changing settings recalculates it. Drinking after a snooze cancels the snooze.
 6. Goal reached: stop until tomorrow.
 7. Three reminders ignored in a row: use the longest gap until you log something.
 
@@ -242,7 +242,7 @@ Work in order. A phase is finished only when its "Done when" is true. Then tick 
 - [x] **Phase 1: Look.** Home screen mock-up in 3 styles: soft and playful, clean and calm, bold and
       game-like. User picks one. Then mock up the other screens, tablet layouts, mascot moods and icon.
       *Done when:* the user approves, and colours, fonts and spacing are written in `design/DESIGN.md`.
-- [ ] **Phase 2: Rules and data.** Goal, day, reminder and streak rules, plus the database. Tests first.
+- [x] **Phase 2: Rules and data.** Goal, day, reminder and streak rules, plus the database. Tests first.
       *Done when:* tests pass, including midnight, late sleepers, time zones and clock changes.
 - [ ] **Phase 3: Onboarding and Home.** Real screens, logging, undo, mascot moods, icon.
       *Done when:* a new user can finish onboarding and log drinks on phone and tablet, and data

@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 to 7 done, Phase 8 in progress.**
+Status: **plan approved 2026-12-23. Phases 0 to 7 done, Phase 8: only the real-device test, key backup, developer account choice and publishing are left.**
 Written 2026-12-23.
 
 ## 1. What it is

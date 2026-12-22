@@ -78,6 +78,10 @@ class BackupViewModel(private val hydration: Hydration, private val files: Conte
             } catch (e: Exception) {
                 Log.e("HydroPalBackup", failure, e)
                 BackupState(failure, failed = true)
+            } catch (e: StackOverflowError) {
+                BackupState("This file is damaged.", failed = true)
+            } catch (e: OutOfMemoryError) {
+                BackupState("This file is damaged or too big.", failed = true)
             }
         }
     }

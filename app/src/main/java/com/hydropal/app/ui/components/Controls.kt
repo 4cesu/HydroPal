@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.hydropal.app.ui.theme.hydroColors
 
 val PanelShape = RoundedCornerShape(28.dp)
@@ -88,7 +90,11 @@ fun Chip(
             if (selected != null) this.selected = selected
             if (description != null) contentDescription = description
         },
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+    ) {
+        // Shrinks instead of being cut off when the text size is large.
+        val style = MaterialTheme.typography.labelLarge
+        Text(text, style = style, maxLines = 1, autoSize = TextAutoSize.StepBased(8.sp, style.fontSize, 0.5.sp))
+    }
 }
 
 @Composable

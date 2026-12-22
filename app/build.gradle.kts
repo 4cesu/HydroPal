@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -5,6 +6,11 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// Only on the release computer. Never in the repository.
+val signing = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
 
 android {
@@ -16,11 +22,25 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         buildConfigField("String", "UPDATE_URL", "\"https://api.github.com/repos/4cesu/HydroPal/releases/latest\"")
     }
 
+    signingConfigs {
+        if (!signing.isEmpty) {
+            create("release") {
+                storeFile = file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("password")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("password")
+            }
+        }
+    }
+
     buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("release")
+        }
         debug {
             enableUnitTestCoverage = true
             // For trying the updater against a local test server: -PupdateUrl=http://10.0.2.2:8766/latest.json

@@ -64,18 +64,15 @@ fun MainShell(today: Today, viewModel: AppViewModel) {
         Modifier.fillMaxSize().background(hydroColors.card)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
-        val content: @Composable (Modifier) -> Unit = { modifier ->
-            Box(modifier) { saved.SaveableStateProvider(tab) { TabContent(tab, today, viewModel) } }
-        }
-        if (maxWidth >= RAIL_WIDTH) {
-            Row {
-                SideRail(tab) { tab = it }
-                content(Modifier.weight(1f).navigationBarsPadding())
-            }
-        } else {
-            Column {
-                content(Modifier.weight(1f))
-                BottomBar(tab) { tab = it }
+        val wide = maxWidth >= RAIL_WIDTH
+        // The content has one place in the code for both layouts, or turning the device would lose typed input.
+        Row {
+            if (wide) SideRail(tab) { tab = it }
+            Column(Modifier.weight(1f)) {
+                Box(if (wide) Modifier.weight(1f).navigationBarsPadding() else Modifier.weight(1f)) {
+                    saved.SaveableStateProvider(tab) { TabContent(tab, today, viewModel) }
+                }
+                if (!wide) BottomBar(tab) { tab = it }
             }
         }
     }

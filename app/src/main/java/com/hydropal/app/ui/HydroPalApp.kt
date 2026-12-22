@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hydropal.app.data.ThemeChoice
 import com.hydropal.app.data.Today
+import com.hydropal.app.ui.home.DrinkEditor
 import com.hydropal.app.ui.home.HomeScreen
 import com.hydropal.app.ui.home.RemindersOffCard
 import com.hydropal.app.ui.home.TodayPane
@@ -67,11 +68,14 @@ internal fun HomeTab(today: Today, viewModel: AppViewModel) {
     val turnOnReminders = rememberTurnOnReminders { viewModel.changeSettings { it.copy(remindersOn = true) } }
     var showToday by rememberSaveable { mutableStateOf(false) }
 
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    DrinkEditor(editingId, today.drinks, today.settings.volumeUnit, viewModel::update, viewModel::delete) { editingId = null }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val twoPane = maxWidth >= TWO_PANE_WIDTH
         if (showToday && !twoPane) {
             BackHandler { showToday = false }
-            TodayScreen(today, viewModel::update, viewModel::delete, { showToday = false })
+            TodayScreen(today, { editingId = it }, { showToday = false })
             return@BoxWithConstraints
         }
         Row {
@@ -98,7 +102,7 @@ internal fun HomeTab(today: Today, viewModel: AppViewModel) {
                     }
                 },
             )
-            if (twoPane) TodayPane(today, viewModel::update, viewModel::delete, Modifier.width(380.dp).fillMaxHeight())
+            if (twoPane) TodayPane(today, { editingId = it }, Modifier.width(380.dp).fillMaxHeight())
         }
     }
 }

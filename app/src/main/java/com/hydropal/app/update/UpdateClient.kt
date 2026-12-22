@@ -35,7 +35,10 @@ class UpdateClient(private val latestUrl: String, private val allowHttp: Boolean
     suspend fun download(release: Release, target: File, onProgress: (Float) -> Unit) = withContext(Dispatchers.IO) {
         if (release.sizeBytes !in 1..MAX_APK_BYTES) throw UpdateException("The update has an unexpected size, so it was not downloaded.")
         if (target.exists() && target.sha256() == release.sha256) return@withContext
-        target.parentFile?.mkdirs()
+        val folder = target.absoluteFile.parentFile!!
+        folder.mkdirs()
+        // Android needs its own copy while installing.
+        if (folder.usableSpace < release.sizeBytes * 2) throw UpdateException("There is not enough free space for the update.")
         val part = File(target.path + ".part")
         val connection = open(release.apkUrl)
         try {

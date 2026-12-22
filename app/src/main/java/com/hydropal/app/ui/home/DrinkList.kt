@@ -18,10 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -43,12 +39,10 @@ import java.time.ZoneId
 fun DrinkList(
     drinks: List<Drink>,
     unit: VolumeUnit,
-    onUpdate: (Long, DrinkType, Int) -> Unit,
-    onDelete: (Long) -> Unit,
+    onEdit: (Long) -> Unit,
     emptyText: String,
     modifier: Modifier = Modifier,
 ) {
-    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     val timeText = rememberTimeFormat()
 
     Column(modifier) {
@@ -59,7 +53,7 @@ fun DrinkList(
             if (index > 0) HorizontalDivider(color = hydroColors.line)
             Row(
                 Modifier.fillMaxWidth()
-                    .clickable(onClickLabel = "Change or delete") { editingId = drink.id }
+                    .clickable(onClickLabel = "Change or delete") { onEdit(drink.id) }
                     .heightIn(min = 58.dp).padding(vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -85,21 +79,32 @@ fun DrinkList(
             )
         }
     }
+}
 
+/** Kept outside the lists, because those move when the device is turned. */
+@Composable
+fun DrinkEditor(
+    editingId: Long?,
+    drinks: List<Drink>,
+    unit: VolumeUnit,
+    onUpdate: (Long, DrinkType, Int) -> Unit,
+    onDelete: (Long) -> Unit,
+    onClose: () -> Unit,
+) {
     drinks.firstOrNull { it.id == editingId }?.let { drink ->
         DrinkSheet(
             unit = unit,
             defaultMl = drink.amountMl,
             editing = drink,
             onSave = { type, amount ->
-                editingId = null
+                onClose()
                 onUpdate(drink.id, type, amount)
             },
             onDelete = {
-                editingId = null
+                onClose()
                 onDelete(drink.id)
             },
-            onDismiss = { editingId = null },
+            onDismiss = onClose,
         )
     }
 }
@@ -107,8 +112,7 @@ fun DrinkList(
 @Composable
 fun TodayScreen(
     today: Today,
-    onUpdate: (Long, DrinkType, Int) -> Unit,
-    onDelete: (Long) -> Unit,
+    onEdit: (Long) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -123,15 +127,14 @@ fun TodayScreen(
             ScreenTitle("Today")
         }
         Text(progressText(today), style = MaterialTheme.typography.titleMedium)
-        Panel { DrinkList(today.drinks, unit, onUpdate, onDelete, EMPTY_TODAY) }
+        Panel { DrinkList(today.drinks, unit, onEdit, EMPTY_TODAY) }
     }
 }
 
 @Composable
 fun TodayPane(
     today: Today,
-    onUpdate: (Long, DrinkType, Int) -> Unit,
-    onDelete: (Long) -> Unit,
+    onEdit: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -140,7 +143,7 @@ fun TodayPane(
     ) {
         ScreenTitle("Today")
         Text(progressText(today), style = MaterialTheme.typography.titleMedium)
-        DrinkList(today.drinks, today.settings.volumeUnit, onUpdate, onDelete, EMPTY_TODAY)
+        DrinkList(today.drinks, today.settings.volumeUnit, onEdit, EMPTY_TODAY)
     }
 }
 

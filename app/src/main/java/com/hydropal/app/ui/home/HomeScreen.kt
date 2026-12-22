@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -140,7 +141,7 @@ fun HomeScreen(
                         Modifier.fillMaxWidth()
                             .background(hydroColors.card, PoolShape).padding(start = 20.dp, end = 20.dp, top = 40.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                    ) { Controls(today, onLog, { choosing = true }, onOpenToday, nextReminder) }
+                    ) { Controls(today, onLog, { choosing = true }, onOpenToday, nextReminder.takeIf { fullHeight >= SMALL_PHONE }) }
                 }
             }
         }
@@ -160,7 +161,8 @@ fun HomeScreen(
     }
 }
 
-private fun dropletWidth(height: Dp): Dp = (height * 0.29f).coerceIn(130.dp, 290.dp)
+/** Smaller on the smallest phones, so the add button stays in view. */
+private fun dropletWidth(height: Dp): Dp = if (height < SMALL_PHONE) 84.dp else (height * 0.29f).coerceIn(130.dp, 290.dp)
 
 @Composable
 private fun Header(today: Today) {
@@ -181,6 +183,8 @@ private fun Header(today: Today) {
         }
     }
 }
+
+private val SMALL_PHONE = 560.dp
 
 private fun greeting(today: Today): String {
     val name = today.settings.nickname
@@ -299,10 +303,12 @@ private fun UndoBar(
     modifier: Modifier,
 ) {
     var shown by remember { mutableStateOf(justLogged) }
+    val accessibility = LocalAccessibilityManager.current
     LaunchedEffect(justLogged) {
         if (justLogged == null) return@LaunchedEffect
         shown = justLogged
-        delay(UNDO_MILLIS)
+        // Longer when the user asked Android for more time to act.
+        delay(accessibility?.calculateRecommendedTimeoutMillis(UNDO_MILLIS, containsText = true, containsControls = true) ?: UNDO_MILLIS)
         onExpired(justLogged)
     }
     AnimatedVisibility(justLogged != null, modifier, enter = fadeIn(), exit = fadeOut()) {

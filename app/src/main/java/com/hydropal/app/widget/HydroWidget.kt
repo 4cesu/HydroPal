@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -42,7 +43,11 @@ class WidgetUpdater(private val context: Context, private val hydration: Hydrati
         ids.forEach { id ->
             val width = widgets.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, WIDE_FROM_DP)
             val layout = if (width >= WIDE_FROM_DP) R.layout.widget_wide else R.layout.widget_small
-            widgets.updateAppWidget(id, views(layout, today, droplet))
+            val height = widgets.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, ROOMY_FROM_DP)
+            val roomy = layout == R.layout.widget_wide || height >= ROOMY_FROM_DP * context.resources.configuration.fontScale
+            val views = views(layout, today, droplet)
+            views.setViewVisibility(R.id.widget_cups, if (roomy) View.VISIBLE else View.GONE)
+            widgets.updateAppWidget(id, views)
         }
     }
 
@@ -70,16 +75,17 @@ class WidgetUpdater(private val context: Context, private val hydration: Hydrati
         applyTheme(today.settings.theme)
     }
 
-    /** The layout already follows the device. Only a theme fixed in Settings needs its own colours. */
+    /** Always sets every colour, because launchers keep the old ones when a widget is redrawn. */
     private fun RemoteViews.applyTheme(theme: ThemeChoice) {
         val (background, ink) = when (theme) {
-            ThemeChoice.SYSTEM -> return
+            ThemeChoice.SYSTEM -> R.drawable.widget_background to R.color.widget_ink
             ThemeChoice.LIGHT -> R.drawable.widget_background_light to R.color.light_ink
             ThemeChoice.DARK -> R.drawable.widget_background_dark to R.color.dark_ink
         }
         setInt(R.id.widget_root, "setBackgroundResource", background)
-        setTextColor(R.id.widget_left, context.getColor(ink))
-        setTextColor(R.id.widget_cups, context.getColor(ink))
+        listOf(R.id.widget_left, R.id.widget_cups).forEach { text ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setColor(text, "setTextColor", ink) else setTextColor(text, context.getColor(ink))
+        }
     }
 
     private fun drawToBitmap(today: Today): Bitmap {
@@ -93,6 +99,7 @@ class WidgetUpdater(private val context: Context, private val hydration: Hydrati
 
     private companion object {
         const val WIDE_FROM_DP = 200
+        const val ROOMY_FROM_DP = 150
         const val DROPLET_WIDTH = 228
         const val DROPLET_HEIGHT = 260
     }

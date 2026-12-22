@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -56,6 +57,7 @@ import com.hydropal.app.ui.components.HydroIcons
 import com.hydropal.app.ui.components.Panel
 import com.hydropal.app.ui.components.ScreenTitle
 import com.hydropal.app.ui.components.label
+import com.hydropal.app.ui.home.DrinkEditor
 import com.hydropal.app.ui.home.DrinkList
 import com.hydropal.app.ui.rememberTimeFormat
 import com.hydropal.app.ui.theme.hydroColors
@@ -92,6 +94,9 @@ fun HistoryScreen(today: Today, totals: List<DayTotal>, viewModel: AppViewModel)
     val types by remember(period) { viewModel.typeTotals(period) }.collectAsStateWithLifecycle(emptyList())
     val unit = today.settings.volumeUnit
 
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    DrinkEditor(editingId, drinks, unit, viewModel::update, viewModel::delete) { editingId = null }
     BoxWithConstraints(Modifier.fillMaxSize().background(hydroColors.background)) {
         val twoPane = maxWidth >= TWO_PANE_WIDTH
         val chart: @Composable (Dp) -> Unit = { height ->
@@ -112,7 +117,7 @@ fun HistoryScreen(today: Today, totals: List<DayTotal>, viewModel: AppViewModel)
             if (range != HistoryRange.YEAR) {
                 Panel {
                     PanelTitle(if (selected == today.day) "Today's drinks" else "Drinks on ${DAY.format(selected)}")
-                    DrinkList(drinks, unit, viewModel::update, viewModel::delete, "No drinks logged.")
+                    DrinkList(drinks, unit, { editingId = it }, "No drinks logged.")
                 }
             }
         }
@@ -276,13 +281,13 @@ private fun TypeShares(types: List<TypeTotal>) {
             val share = amount.toFloat() / total
             val percent = (share * 100).roundToInt()
             Row(Modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(type.label, Modifier.width(104.dp), style = MaterialTheme.typography.bodyLarge)
+                Text(type.label, Modifier.widthIn(min = 104.dp), style = MaterialTheme.typography.bodyLarge)
                 Box(Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth(share).height(12.dp).background(hydroColors.bar, CircleShape))
                 }
                 Text(
                     if (percent == 0) "<1%" else "$percent%",
-                    Modifier.width(52.dp),
+                    Modifier.widthIn(min = 52.dp),
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.End,
                 )

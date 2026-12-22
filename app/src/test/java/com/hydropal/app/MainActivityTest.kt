@@ -1,6 +1,9 @@
 package com.hydropal.app
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
@@ -17,11 +20,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h891dp")
+@Config(sdk = [26, 36], qualifiers = "w411dp-h891dp")
 class MainActivityTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
@@ -33,6 +37,10 @@ class MainActivityTest {
     }
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.performScrollToIfPossible() =
         apply { runCatching { performScrollTo() } }
+
+    private fun hasClickLabel(label: String) = SemanticsMatcher("click label is $label") {
+        it.config.getOrNull(SemanticsActions.OnClick)?.label == label
+    }
 
     private fun answerUntilGoal() {
         tap("Get started")
@@ -93,6 +101,43 @@ class MainActivityTest {
         waitFor("Which units")
         rule.onNodeWithContentDescription("Back").performClick()
         waitFor("Sam")
+    }
+
+    private fun turnSideways() {
+        RuntimeEnvironment.setQualifiers("w891dp-h411dp-land")
+        rule.activityRule.scenario.recreate()
+    }
+
+    @Test
+    fun `turning the phone keeps the tab and what was being typed`() {
+        answerUntilGoal()
+        tap("Use this goal")
+        tap("Not now")
+        waitFor("2,200 ml to go")
+        tap("Other")
+        waitFor("What did you drink?")
+        tap("Tea")
+        waitFor("Add 250 ml tea")
+
+        turnSideways()
+
+        waitFor("Add 250 ml tea")
+    }
+
+    @Test
+    fun `turning the phone keeps a drink that is being changed`() {
+        answerUntilGoal()
+        tap("Use this goal")
+        tap("Not now")
+        tap("Add 250 ml water")
+        waitFor("1,950 ml to go")
+        tap("History")
+        rule.onNode(hasClickLabel("Change or delete")).performScrollToIfPossible().performClick()
+        waitFor("Change this drink")
+
+        turnSideways()
+
+        waitFor("Change this drink")
     }
 
     @Test

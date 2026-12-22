@@ -52,7 +52,7 @@ class Updater(
     fun checkIfDue() = start {
         // Back in the app without an answer to Android's question, so offer the update again.
         (_state.value as? UpdateState.Installing)?.let { _state.value = UpdateState.Available(it.release) }
-        if (_state.value != UpdateState.Idle && _state.value != UpdateState.UpToDate) return@start
+        if (_state.value.hasRelease) return@start
         val last = store.data.first()[LAST_CHECK]?.let(Instant::ofEpochMilli)
         val now = time.now()
         if (last != null && last <= now && last.plus(CHECK_EVERY) > now) return@start

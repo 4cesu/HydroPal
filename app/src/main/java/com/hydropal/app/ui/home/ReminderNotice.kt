@@ -47,8 +47,9 @@ fun openNotificationSettings(context: Context) {
 @Composable
 fun rememberTurnOnReminders(onTurnedOn: () -> Unit): () -> Unit {
     val context = LocalContext.current
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) openNotificationSettings(context)
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Also when only the reminder channel is switched off, which Android does not ask about.
+        if (!ReminderNotifier(context).canShow()) openNotificationSettings(context)
     }
     return {
         onTurnedOn()

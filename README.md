@@ -3,9 +3,9 @@
 A cute Android water tracker for phones and tablets, with a water droplet for a mascot.
 It works out a daily goal for you, reminds you to drink, and shows how you are doing over time.
 
-**Status:** in development. There is no release to install yet.
+**Status:** version 1.0.0 is built and tested. It appears under Releases once it is published.
 
-## Planned for version 1
+## What it does
 
 - Short onboarding that sets a daily goal for you
 - Smart reminders that adapt to what you already drank, with quick-add on the notification

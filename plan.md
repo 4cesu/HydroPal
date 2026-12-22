@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 to 3 done, Phase 4 in progress.**
+Status: **plan approved 2026-12-23. Phases 0 to 4 done, Phase 5 in progress.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -247,7 +247,7 @@ Work in order. A phase is finished only when its "Done when" is true. Then tick 
 - [x] **Phase 3: Onboarding and Home.** Real screens, logging, undo, mascot moods, icon.
       *Done when:* a new user can finish onboarding and log drinks on phone and tablet, and data
       survives a restart.
-- [ ] **Phase 4: Reminders.** Scheduling, notification buttons, snooze, test button.
+- [x] **Phase 4: Reminders.** Scheduling, notification buttons, snooze, test button.
       *Done when:* reminders arrive with the app closed, in idle mode and after restart, and the
       quick-add works without opening the app.
 - [ ] **Phase 5: History, streaks, badges.**

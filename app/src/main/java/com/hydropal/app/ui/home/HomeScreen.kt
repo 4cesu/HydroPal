@@ -61,6 +61,10 @@ import com.hydropal.app.ui.components.QuietButton
 import com.hydropal.app.ui.components.ScreenTitle
 import com.hydropal.app.ui.components.label
 import com.hydropal.app.ui.theme.hydroColors
+import com.hydropal.app.ui.rememberTimeFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 
 private const val UNDO_MILLIS = 6_000L
@@ -88,6 +92,7 @@ fun HomeScreen(
     onUndoExpired: (LoggedDrink) -> Unit,
     onOpenToday: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    nextReminder: Instant? = null,
     notice: @Composable () -> Unit = {},
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
@@ -109,7 +114,7 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     notice()
-                    Controls(today, onLog, { choosing = true }, onOpenToday)
+                    Controls(today, onLog, { choosing = true }, onOpenToday, nextReminder)
                 }
             }
         } else {
@@ -130,7 +135,7 @@ fun HomeScreen(
                         Modifier.fillMaxWidth()
                             .background(hydroColors.card, PoolShape).padding(start = 20.dp, end = 20.dp, top = 40.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                    ) { Controls(today, onLog, { choosing = true }, onOpenToday) }
+                    ) { Controls(today, onLog, { choosing = true }, onOpenToday, nextReminder) }
                 }
             }
         }
@@ -190,12 +195,14 @@ private fun Controls(
     onLog: (DrinkType, Int) -> Unit,
     onOther: () -> Unit,
     onOpenToday: (() -> Unit)?,
+    nextReminder: Instant?,
 ) {
     val unit = today.settings.volumeUnit
     val cup = today.settings.cupMl
 
     Column(Modifier.widthIn(max = CONTENT_MAX_WIDTH), horizontalAlignment = Alignment.CenterHorizontally) {
         AmountLeft(today)
+        if (nextReminder != null) NextReminder(nextReminder)
         if (today.drinkingTooFast) {
             Text(
                 "That's a lot in one hour. Slow down a little, I'll stay quiet for a while.",
@@ -227,6 +234,19 @@ private fun Controls(
             Box(Modifier.size(20.dp))
         }
     }
+}
+
+@Composable
+private fun NextReminder(at: Instant) {
+    val timeText = rememberTimeFormat()
+    val local = at.atZone(ZoneId.systemDefault())
+    val day = if (local.toLocalDate() > LocalDate.now()) "tomorrow " else ""
+    Text(
+        "Next reminder ${day}around ${timeText(local.toLocalTime())}",
+        color = hydroColors.softInk,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

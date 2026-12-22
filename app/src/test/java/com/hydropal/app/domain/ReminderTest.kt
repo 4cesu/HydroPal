@@ -139,8 +139,8 @@ class ReminderTest {
     }
 
     @Test
-    fun `old snooze is ignored`() {
-        assertEquals(at("11:30"), next(at("10:20"), lastReminder = at("10:00"), snoozedUntil = at("10:15")))
+    fun `a snooze that Android delivers late is still due`() {
+        assertEquals(at("10:20"), next(at("10:20"), lastReminder = at("10:00"), snoozedUntil = at("10:15")))
     }
 
     @Test

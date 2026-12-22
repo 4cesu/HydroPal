@@ -45,6 +45,7 @@ data class Settings(
     val goalIsCustom: Boolean = false,
     val cupMl: Int = 250,
     val remindersOn: Boolean = false,
+    val hideReminderCard: Boolean = false,
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
 ) {
     val schedule: DaySchedule get() = DaySchedule(wake, sleep)
@@ -86,6 +87,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             preferences[GOAL_IS_CUSTOM] = changed.goalIsCustom
             preferences[CUP_ML] = changed.cupMl
             preferences[REMINDERS_ON] = changed.remindersOn
+            preferences[HIDE_REMINDER_CARD] = changed.hideReminderCard
             preferences[THEME] = changed.theme.name
         }
     }
@@ -109,6 +111,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             goalIsCustom = this[GOAL_IS_CUSTOM] ?: default.goalIsCustom,
             cupMl = this[CUP_ML] ?: default.cupMl,
             remindersOn = this[REMINDERS_ON] ?: default.remindersOn,
+            hideReminderCard = this[HIDE_REMINDER_CARD] ?: default.hideReminderCard,
             theme = this[THEME].toEnum<ThemeChoice>() ?: default.theme,
         )
     }
@@ -132,6 +135,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val GOAL_IS_CUSTOM = booleanPreferencesKey("goal_is_custom")
         val CUP_ML = intPreferencesKey("cup_ml")
         val REMINDERS_ON = booleanPreferencesKey("reminders_on")
+        val HIDE_REMINDER_CARD = booleanPreferencesKey("hide_reminder_card")
         val THEME = stringPreferencesKey("theme")
     }
 }

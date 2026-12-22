@@ -23,8 +23,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.hydropal.app.data.ThemeChoice
 import com.hydropal.app.data.Today
 import com.hydropal.app.ui.home.HomeScreen
+import com.hydropal.app.ui.home.RemindersOffCard
 import com.hydropal.app.ui.home.TodayPane
 import com.hydropal.app.ui.home.TodayScreen
+import com.hydropal.app.ui.home.rememberNotificationsAllowed
+import com.hydropal.app.ui.home.rememberTurnOnReminders
 import com.hydropal.app.ui.onboarding.OnboardingScreen
 import com.hydropal.app.ui.theme.HydroPalTheme
 import com.hydropal.app.ui.theme.hydroColors
@@ -57,6 +60,9 @@ fun HydroPalApp(onDarkChanged: @Composable (Boolean) -> Unit = {}, viewModel: Ap
 @Composable
 private fun HomeTab(today: Today, viewModel: AppViewModel) {
     val justLogged by viewModel.justLogged.collectAsStateWithLifecycle()
+    val nextReminder by viewModel.nextReminder.collectAsStateWithLifecycle()
+    val allowed = rememberNotificationsAllowed()
+    val turnOnReminders = rememberTurnOnReminders { viewModel.changeSettings { it.copy(remindersOn = true) } }
     var showToday by rememberSaveable { mutableStateOf(false) }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(hydroColors.card).navigationBarsPadding()) {
@@ -75,6 +81,17 @@ private fun HomeTab(today: Today, viewModel: AppViewModel) {
                 onUndoExpired = viewModel::undoExpired,
                 onOpenToday = if (twoPane) null else ({ showToday = true }),
                 modifier = Modifier.weight(1f),
+                nextReminder = nextReminder.takeIf { allowed },
+                notice = {
+                    val off = !allowed || !today.settings.remindersOn
+                    if (off && !today.settings.hideReminderCard) {
+                        RemindersOffCard(
+                            blockedByAndroid = today.settings.remindersOn,
+                            onTurnOn = turnOnReminders,
+                            onHide = { viewModel.changeSettings { it.copy(hideReminderCard = true) } },
+                        )
+                    }
+                },
             )
             if (twoPane) TodayPane(today, viewModel::update, viewModel::delete, Modifier.width(380.dp).fillMaxHeight())
         }

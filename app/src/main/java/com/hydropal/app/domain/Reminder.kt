@@ -43,10 +43,10 @@ fun nextReminder(state: ReminderState): Instant = with(state) {
     return if (candidate < endToday) candidate else firstTomorrow
 }
 
-/** A snooze ends when its time passes or when something is drunk after the reminder. */
+/** A snooze lasts until its reminder is shown, which clears it, or until something is drunk after the reminder. */
 private fun ReminderState.activeSnooze(): Instant? {
     val drankSinceReminder = drinksToday.any { it.time > (lastReminderAt ?: Instant.MIN) }
-    return snoozedUntil?.takeIf { it > now && !drankSinceReminder }
+    return snoozedUntil?.takeUnless { drankSinceReminder }
 }
 
 private fun ReminderState.plannedTime(firstToday: Instant, endToday: Instant, leftCups: Int): Instant {

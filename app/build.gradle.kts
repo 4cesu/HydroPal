@@ -42,6 +42,7 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all { test ->
+                test.maxParallelForks = 3
                 // Robolectric loads classes itself, so JaCoCo must also count classes without a location.
                 test.extensions.configure<JacocoTaskExtension> {
                     isIncludeNoLocationClasses = true

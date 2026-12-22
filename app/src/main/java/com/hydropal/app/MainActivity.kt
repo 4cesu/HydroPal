@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import com.hydropal.app.ui.HydroPalApp
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,6 +17,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             HydroPalApp(onDarkChanged = { dark -> LaunchedEffect(dark) { matchSystemBars(dark) } })
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Repairs reminders after Android stopped the app or cleared its alarm.
+        container.scope.launch { container.refreshOutsideApp() }
     }
 
     private fun matchSystemBars(dark: Boolean) {

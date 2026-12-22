@@ -18,7 +18,7 @@ data class ReminderState(
     val snoozedUntil: Instant? = null,
 )
 
-private val QUIET_BEFORE_SLEEP = Duration.ofHours(1)
+internal val QUIET_BEFORE_SLEEP = Duration.ofHours(1)
 private val MIN_GAP = Duration.ofMinutes(45)
 private val MAX_GAP = Duration.ofMinutes(180)
 private const val IGNORED_BEFORE_BACKING_OFF = 3

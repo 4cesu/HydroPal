@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 to 2 done, Phase 3 is next.**
+Status: **plan approved 2026-12-23. Phases 0 to 3 done, Phase 4 in progress.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -244,7 +244,7 @@ Work in order. A phase is finished only when its "Done when" is true. Then tick 
       *Done when:* the user approves, and colours, fonts and spacing are written in `design/DESIGN.md`.
 - [x] **Phase 2: Rules and data.** Goal, day, reminder and streak rules, plus the database. Tests first.
       *Done when:* tests pass, including midnight, late sleepers, time zones and clock changes.
-- [ ] **Phase 3: Onboarding and Home.** Real screens, logging, undo, mascot moods, icon.
+- [x] **Phase 3: Onboarding and Home.** Real screens, logging, undo, mascot moods, icon.
       *Done when:* a new user can finish onboarding and log drinks on phone and tablet, and data
       survives a restart.
 - [ ] **Phase 4: Reminders.** Scheduling, notification buttons, snooze, test button.

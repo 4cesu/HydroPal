@@ -1,0 +1,64 @@
+package com.hydropal.app.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.hydropal.app.HydroPalApplication
+import com.hydropal.app.data.Hydration
+import com.hydropal.app.data.Settings
+import com.hydropal.app.data.Today
+import com.hydropal.app.domain.DrinkType
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** The drink that Undo would remove. */
+data class LoggedDrink(val id: Long, val type: DrinkType, val amountMl: Int)
+
+class AppViewModel(private val hydration: Hydration) : ViewModel() {
+    /** Null until loaded. */
+    val settings: StateFlow<Settings?> = hydration.settings.stateIn(viewModelScope, WHILE_VISIBLE, null)
+    val today: StateFlow<Today?> = hydration.observeToday().stateIn(viewModelScope, WHILE_VISIBLE, null)
+
+    private val _justLogged = MutableStateFlow<LoggedDrink?>(null)
+    val justLogged: StateFlow<LoggedDrink?> = _justLogged.asStateFlow()
+
+    fun log(type: DrinkType, amountMl: Int) {
+        viewModelScope.launch { _justLogged.value = LoggedDrink(hydration.log(type, amountMl), type, amountMl) }
+    }
+
+    fun undo() {
+        val logged = _justLogged.value ?: return
+        _justLogged.value = null
+        delete(logged.id)
+    }
+
+    fun undoExpired(logged: LoggedDrink) {
+        _justLogged.compareAndSet(logged, null)
+    }
+
+    fun update(id: Long, type: DrinkType, amountMl: Int) {
+        viewModelScope.launch { hydration.update(id, type, amountMl) }
+    }
+
+    fun delete(id: Long) {
+        viewModelScope.launch { hydration.delete(id) }
+    }
+
+    fun changeSettings(transform: (Settings) -> Settings) {
+        viewModelScope.launch { hydration.changeSettings(transform) }
+    }
+
+    companion object {
+        private val WHILE_VISIBLE = SharingStarted.WhileSubscribed(5_000)
+
+        val Factory = viewModelFactory {
+            initializer { AppViewModel((this[APPLICATION_KEY] as HydroPalApplication).container.hydration) }
+        }
+    }
+}

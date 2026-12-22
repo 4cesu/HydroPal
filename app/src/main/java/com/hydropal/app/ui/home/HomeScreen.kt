@@ -129,7 +129,7 @@ fun HomeScreen(
             ) {
                 Column {
                     Header(today)
-                    Box(Modifier.padding(horizontal = 20.dp)) { notice() }
+                    Column(Modifier.padding(horizontal = 20.dp)) { notice() }
                 }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,

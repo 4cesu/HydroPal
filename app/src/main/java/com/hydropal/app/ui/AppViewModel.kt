@@ -16,6 +16,7 @@ import com.hydropal.app.domain.Drink
 import com.hydropal.app.domain.DrinkType
 import com.hydropal.app.domain.Period
 import com.hydropal.app.reminders.Reminders
+import com.hydropal.app.update.Updater
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -29,7 +30,7 @@ import kotlinx.coroutines.launch
 /** The drink that Undo would remove. */
 data class LoggedDrink(val id: Long, val type: DrinkType, val amountMl: Int)
 
-class AppViewModel(private val hydration: Hydration, private val reminders: Reminders) : ViewModel() {
+class AppViewModel(private val hydration: Hydration, private val reminders: Reminders, val updater: Updater) : ViewModel() {
     /** Null until loaded. */
     val settings: StateFlow<Settings?> = hydration.settings.stateIn(viewModelScope, WHILE_VISIBLE, null)
     val today: StateFlow<Today?> = hydration.observeToday().stateIn(viewModelScope, WHILE_VISIBLE, null)
@@ -83,7 +84,7 @@ class AppViewModel(private val hydration: Hydration, private val reminders: Remi
         val Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as HydroPalApplication).container
-                AppViewModel(container.hydration, container.reminders)
+                AppViewModel(container.hydration, container.reminders, container.updater)
             }
         }
     }

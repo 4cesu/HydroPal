@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -28,6 +29,7 @@ import com.hydropal.app.ui.home.TodayScreen
 import com.hydropal.app.ui.home.rememberNotificationsAllowed
 import com.hydropal.app.ui.home.rememberTurnOnReminders
 import com.hydropal.app.ui.onboarding.OnboardingScreen
+import com.hydropal.app.ui.settings.UpdateCard
 import com.hydropal.app.ui.theme.HydroPalTheme
 import com.hydropal.app.ui.theme.hydroColors
 import com.hydropal.app.ui.theme.isDark
@@ -60,6 +62,7 @@ fun HydroPalApp(onDarkChanged: @Composable (Boolean) -> Unit = {}, viewModel: Ap
 internal fun HomeTab(today: Today, viewModel: AppViewModel) {
     val justLogged by viewModel.justLogged.collectAsStateWithLifecycle()
     val nextReminder by viewModel.nextReminder.collectAsStateWithLifecycle()
+    val update by viewModel.updater.state.collectAsStateWithLifecycle()
     val allowed = rememberNotificationsAllowed()
     val turnOnReminders = rememberTurnOnReminders { viewModel.changeSettings { it.copy(remindersOn = true) } }
     var showToday by rememberSaveable { mutableStateOf(false) }
@@ -82,8 +85,11 @@ internal fun HomeTab(today: Today, viewModel: AppViewModel) {
                 modifier = Modifier.weight(1f),
                 nextReminder = nextReminder.takeIf { allowed },
                 notice = {
+                    // One card at a time, so the add buttons stay in view.
                     val off = !allowed || !today.settings.remindersOn
-                    if (off && !today.settings.hideReminderCard) {
+                    if (update.hasRelease) {
+                        UpdateCard(viewModel.updater, Modifier.padding(top = 14.dp))
+                    } else if (off && !today.settings.hideReminderCard) {
                         RemindersOffCard(
                             blockedByAndroid = today.settings.remindersOn,
                             onTurnOn = turnOnReminders,

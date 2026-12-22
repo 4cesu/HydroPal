@@ -17,11 +17,14 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "UPDATE_URL", "\"https://api.github.com/repos/4cesu/HydroPal/releases/latest\"")
     }
 
     buildTypes {
         debug {
             enableUnitTestCoverage = true
+            // For trying the updater against a local test server: -PupdateUrl=http://10.0.2.2:8766/latest.json
+            providers.gradleProperty("updateUrl").orNull?.let { buildConfigField("String", "UPDATE_URL", "\"$it\"") }
         }
     }
 

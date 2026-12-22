@@ -14,7 +14,11 @@ import com.hydropal.app.data.SettingsRepository
 import com.hydropal.app.reminders.ReminderNotifier
 import com.hydropal.app.reminders.ReminderStore
 import com.hydropal.app.reminders.Reminders
+import com.hydropal.app.update.AndroidApkInstaller
+import com.hydropal.app.update.UpdateClient
+import com.hydropal.app.update.Updater
 import com.hydropal.app.widget.WidgetUpdater
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +41,16 @@ class AppContainer(context: Context) {
     val reminders = Reminders(context, hydration, ReminderStore(dataStore), ReminderNotifier(context), DeviceTime)
 
     val widget = WidgetUpdater(context, hydration)
+
+    val updater = Updater(
+        client = UpdateClient(BuildConfig.UPDATE_URL, allowHttp = BuildConfig.DEBUG),
+        installer = AndroidApkInstaller(context),
+        folder = File(context.cacheDir, "update"),
+        installedVersion = BuildConfig.VERSION_NAME,
+        store = dataStore,
+        time = DeviceTime,
+        scope = scope,
+    )
 
     init {
         hydration.onChanged = ::refreshOutsideApp

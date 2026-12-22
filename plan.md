@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 to 6 done, Phase 7 in progress.**
+Status: **plan approved 2026-12-23. Phases 0 to 7 done, Phase 8 in progress.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -255,7 +255,7 @@ Work in order. A phase is finished only when its "Done when" is true. Then tick 
 - [x] **Phase 6: Widget, Settings, backup file.**
       *Done when:* app, notification and widget always show the same total, and a backup restores
       exactly after a reinstall.
-- [ ] **Phase 7: In-app updates.**
+- [x] **Phase 7: In-app updates.**
       *Done when:* an older version updates itself to a newer one with data kept, and a tampered file,
       no internet and a cancelled download are all handled.
 - [ ] **Phase 8: Polish and release.** Accessibility, large text, dark mode, rotation, code and

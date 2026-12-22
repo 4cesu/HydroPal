@@ -41,7 +41,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.hydropal.app.BuildConfig
 import com.hydropal.app.data.Settings
 import com.hydropal.app.data.ThemeChoice
 import com.hydropal.app.domain.DrinkType
@@ -88,6 +87,7 @@ fun SettingsScreen(settings: Settings, viewModel: AppViewModel) {
                 })
             }
             BackupGroup()
+            UpdateGroup(viewModel.updater)
             About()
             DeleteEverything()
         }
@@ -200,8 +200,6 @@ private fun openAppSettings(context: Context) = context.startActivity(
 @Composable
 private fun About() {
     Group("About") {
-        SettingRow("Version", BuildConfig.VERSION_NAME, onClick = null)
-        Line()
         val lines = DrinkType.entries.groupBy { it.countsPercent }.entries.sortedByDescending { it.key }
             .joinToString("\n") { (percent, types) -> "$percent%: ${types.joinToString { it.label.lowercase() }}" }
         Text("How much each drink counts", Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyLarge)

@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import com.hydropal.app.ui.HydroPalApp
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -22,7 +23,10 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         // Repairs reminders after Android stopped the app or cleared its alarm.
-        container.scope.launch { container.refreshOutsideApp() }
+        container.scope.launch {
+            container.refreshOutsideApp()
+            if (container.hydration.settings.first().onboardingDone) container.updater.checkIfDue()
+        }
     }
 
     private fun matchSystemBars(dark: Boolean) {

@@ -41,6 +41,7 @@ import com.hydropal.app.data.Today
 import com.hydropal.app.ui.badges.BadgesScreen
 import com.hydropal.app.ui.components.HydroIcons
 import com.hydropal.app.ui.history.HistoryScreen
+import com.hydropal.app.ui.settings.SettingsScreen
 import com.hydropal.app.ui.theme.hydroColors
 
 private val RAIL_WIDTH = 600.dp
@@ -49,6 +50,7 @@ enum class Tab(val label: String, val icon: ImageVector) {
     HOME("Home", HydroIcons.Home),
     HISTORY("History", HydroIcons.History),
     BADGES("Badges", HydroIcons.Badges),
+    SETTINGS("Settings", HydroIcons.Settings),
 }
 
 /** Bottom bar on narrow windows, side rail on wide ones. */
@@ -91,6 +93,7 @@ private fun TabContent(tab: Tab, today: Today, viewModel: AppViewModel) {
             val loadedCounts = counts ?: return
             BadgesScreen(today.streaks, loadedCounts, loadedTotals.count { it.goalMet })
         }
+        Tab.SETTINGS -> SettingsScreen(today.settings, viewModel)
     }
 }
 

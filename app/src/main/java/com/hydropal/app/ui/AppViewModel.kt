@@ -73,6 +73,10 @@ class AppViewModel(private val hydration: Hydration, private val reminders: Remi
         viewModelScope.launch { hydration.changeSettings(transform) }
     }
 
+    fun sendTestReminder() {
+        viewModelScope.launch { reminders.showTest() }
+    }
+
     companion object {
         private val WHILE_VISIBLE = SharingStarted.WhileSubscribed(5_000)
 

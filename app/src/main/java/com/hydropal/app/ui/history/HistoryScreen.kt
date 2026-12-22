@@ -133,7 +133,7 @@ fun HistoryScreen(today: Today, totals: List<DayTotal>, viewModel: AppViewModel)
 @Composable
 private fun Pane(modifier: Modifier, content: @Composable () -> Unit) {
     Column(
-        modifier.verticalScroll(rememberScrollState()).statusBarsPadding().padding(vertical = 16.dp),
+        modifier.statusBarsPadding().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) { content() }
 }

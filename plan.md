@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 to 5 done, Phase 6 in progress.**
+Status: **plan approved 2026-12-23. Phases 0 to 6 done, Phase 7 in progress.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -182,7 +182,7 @@ Same tools as Pomocard and QuizRun, which are already on this PC.
 | Reminders | AlarmManager and broadcast receivers |
 | Widget | Android RemoteViews. Glance was planned, but it adds permissions this app does not need |
 | Charts | Drawn with Compose, no chart library |
-| Updates | OkHttp, GitHub Releases API, Android PackageInstaller |
+| Updates | GitHub Releases API and Android PackageInstaller. No extra library |
 | Tests | JUnit, Robolectric, Compose UI tests |
 | Starting versions | AGP 9.2.1, Kotlin 2.2.10, Gradle 9.4.1, Compose BOM 2025.10.01, Room 2.8.5 |
 | Android levels | min 26, target 36 |
@@ -252,7 +252,7 @@ Work in order. A phase is finished only when its "Done when" is true. Then tick 
       quick-add works without opening the app.
 - [x] **Phase 5: History, streaks, badges.**
       *Done when:* charts match the database with 0, 1 and 365 days of data.
-- [ ] **Phase 6: Widget, Settings, backup file.**
+- [x] **Phase 6: Widget, Settings, backup file.**
       *Done when:* app, notification and widget always show the same total, and a backup restores
       exactly after a reinstall.
 - [ ] **Phase 7: In-app updates.**

@@ -42,6 +42,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.hydropal.app.data.MAX_AGE
+import com.hydropal.app.data.MAX_NICKNAME
+import com.hydropal.app.data.MAX_WEIGHT_KG
+import com.hydropal.app.data.MIN_AGE
+import com.hydropal.app.data.MIN_WEIGHT_KG
 import com.hydropal.app.data.Settings
 import com.hydropal.app.domain.Activity
 import com.hydropal.app.domain.CUSTOM_GOAL_RANGE_ML
@@ -62,19 +67,17 @@ import com.hydropal.app.ui.components.QuietButton
 import com.hydropal.app.ui.components.ScreenTitle
 import com.hydropal.app.ui.components.TimeRow
 import com.hydropal.app.ui.rememberTimeFormat
+import com.hydropal.app.ui.settings.RestoreInstead
 import com.hydropal.app.ui.theme.hydroColors
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 private enum class Step { WELCOME, NICKNAME, UNITS, WEIGHT, AGE, SEX, ACTIVITY, CLIMATE, HOURS, GOAL, REMINDERS }
 
-const val MAX_NICKNAME = 20
-const val MIN_AGE = 14
-val AGE_INPUT_RANGE = 1..120
-private const val MIN_WEIGHT_KG = 25.0
-private const val MAX_WEIGHT_KG = 250.0
+val AGE_INPUT_RANGE = 1..MAX_AGE
 private const val GOAL_STEP_ML = 50
 
-fun weightRange(unit: WeightUnit): IntRange = unit.fromKg(MIN_WEIGHT_KG)..unit.fromKg(MAX_WEIGHT_KG)
+fun weightRange(unit: WeightUnit): IntRange = ceil(MIN_WEIGHT_KG / unit.toKg(1)).toInt()..(MAX_WEIGHT_KG / unit.toKg(1)).toInt()
 
 val Sex.label: String
     get() = when (this) {
@@ -169,6 +172,7 @@ private fun Welcome(onStart: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         MainButton("Get started", onStart, Modifier.widthIn(max = 440.dp))
+        RestoreInstead()
         Text(
             "No account. Your answers stay on this device.",
             color = hydroColors.softInk,

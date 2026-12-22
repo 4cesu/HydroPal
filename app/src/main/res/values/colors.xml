@@ -3,4 +3,12 @@
     <color name="window_background">#DDF4F1</color>
     <color name="icon_background">#FFAB7E</color>
     <color name="notification_accent">#0B7285</color>
+    <color name="widget_background">#DDF4F1</color>
+    <color name="widget_ink">#12454F</color>
+    <color name="accent">#FFAB7E</color>
+    <color name="on_accent">#12454F</color>
+    <color name="light_background">#DDF4F1</color>
+    <color name="light_ink">#12454F</color>
+    <color name="dark_background">#0C2A32</color>
+    <color name="dark_ink">#E4F7F5</color>
 </resources>

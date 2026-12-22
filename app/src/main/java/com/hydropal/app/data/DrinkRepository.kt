@@ -39,6 +39,13 @@ class DrinkRepository(private val dao: DrinkDao) {
         dao.setGoal(DailyGoalEntity(day, goalMl))
     }
 
+    suspend fun allDrinks(): List<DrinkEntity> = dao.allDrinks()
+
+    suspend fun allGoals(): List<DailyGoalEntity> = dao.allGoals()
+
+    /** All or nothing. */
+    suspend fun replaceAll(drinks: List<DrinkEntity>, goals: List<DailyGoalEntity>) = dao.replaceAll(drinks, goals)
+
     fun observeDrinks(day: LocalDate): Flow<List<Drink>> =
         dao.observeDrinks(day).map { drinks -> drinks.map { it.toDrink() } }
 

@@ -14,6 +14,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 interface TimeSource {
     fun now(): Instant
@@ -89,6 +91,24 @@ class Hydration(
         }
         onChanged()
     }
+
+    suspend fun backup(): Backup = Backup(settings.first(), drinks.allDrinks(), drinks.allGoals())
+
+    /** Replaces everything. If any part fails, the old data stays. */
+    suspend fun restore(backup: Backup) {
+        val before = backup()
+        drinks.replaceAll(backup.drinks, backup.goals)
+        try {
+            settingsRepository.update { backup.settings }
+        } catch (e: Exception) {
+            withContext(NonCancellable) { drinks.replaceAll(before.drinks, before.goals) }
+            throw e
+        }
+        onChanged()
+    }
+
+    /** Back to a fresh install, starting at onboarding. */
+    suspend fun deleteEverything() = restore(Backup(Settings(), emptyList(), emptyList()))
 
     fun observeDrinks(day: LocalDate): Flow<List<Drink>> = drinks.observeDrinks(day)
 

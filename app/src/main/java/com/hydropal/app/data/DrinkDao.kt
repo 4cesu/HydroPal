@@ -61,6 +61,32 @@ interface DrinkDao {
     @Query("DELETE FROM drink_entry WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("SELECT * FROM drink_entry ORDER BY time, id")
+    suspend fun allDrinks(): List<DrinkEntity>
+
+    @Query("SELECT * FROM daily_goal ORDER BY day")
+    suspend fun allGoals(): List<DailyGoalEntity>
+
+    @Insert
+    suspend fun insertDrinks(drinks: List<DrinkEntity>)
+
+    @Insert
+    suspend fun insertGoals(goals: List<DailyGoalEntity>)
+
+    @Query("DELETE FROM drink_entry")
+    suspend fun deleteDrinks()
+
+    @Query("DELETE FROM daily_goal")
+    suspend fun deleteGoals()
+
+    @Transaction
+    suspend fun replaceAll(drinks: List<DrinkEntity>, goals: List<DailyGoalEntity>) {
+        deleteDrinks()
+        deleteGoals()
+        insertGoals(goals)
+        insertDrinks(drinks)
+    }
+
     @Query("SELECT * FROM drink_entry WHERE day = :day ORDER BY time, id")
     fun observeDrinks(day: LocalDate): Flow<List<DrinkEntity>>
 

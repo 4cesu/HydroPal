@@ -114,8 +114,8 @@ fun TodayScreen(
 ) {
     val unit = today.settings.volumeUnit
     Column(
-        modifier.fillMaxSize().background(hydroColors.background).verticalScroll(rememberScrollState())
-            .statusBarsPadding().padding(20.dp),
+        modifier.fillMaxSize().background(hydroColors.background).statusBarsPadding()
+            .verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -135,7 +135,7 @@ fun TodayPane(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier.background(hydroColors.card).verticalScroll(rememberScrollState()).statusBarsPadding().padding(24.dp),
+        modifier.background(hydroColors.card).statusBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ScreenTitle("Today")

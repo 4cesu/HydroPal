@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HydroPal</string>
+    <string name="widget_name">HydroPal progress</string>
+    <string name="widget_description">See what is left today and add a cup.</string>
 </resources>

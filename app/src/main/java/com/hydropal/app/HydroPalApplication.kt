@@ -14,6 +14,7 @@ import com.hydropal.app.data.SettingsRepository
 import com.hydropal.app.reminders.ReminderNotifier
 import com.hydropal.app.reminders.ReminderStore
 import com.hydropal.app.reminders.Reminders
+import com.hydropal.app.widget.WidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +36,8 @@ class AppContainer(context: Context) {
     val hydration = Hydration(drinks, SettingsRepository(dataStore), DeviceTime)
     val reminders = Reminders(context, hydration, ReminderStore(dataStore), ReminderNotifier(context), DeviceTime)
 
+    val widget = WidgetUpdater(context, hydration)
+
     init {
         hydration.onChanged = ::refreshOutsideApp
     }
@@ -42,6 +45,7 @@ class AppContainer(context: Context) {
     /** Brings everything outside the app's own screens up to date. */
     suspend fun refreshOutsideApp() {
         reminders.reschedule()
+        widget.update()
     }
 }
 

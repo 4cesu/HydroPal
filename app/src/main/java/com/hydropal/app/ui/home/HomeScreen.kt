@@ -11,12 +11,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -99,6 +102,7 @@ fun HomeScreen(
 
     BoxWithConstraints(modifier.fillMaxSize().background(hydroColors.background)) {
         val fullHeight = maxHeight
+        val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         if (maxHeight < SHORT_SCREEN && maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize()) {
                 Column(
@@ -110,7 +114,7 @@ fun HomeScreen(
                 }
                 Column(
                     Modifier.weight(1.2f).fillMaxHeight().background(hydroColors.card)
-                        .verticalScroll(rememberScrollState()).statusBarsPadding().padding(20.dp),
+                        .statusBarsPadding().verticalScroll(rememberScrollState()).padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     notice()
@@ -119,10 +123,11 @@ fun HomeScreen(
             }
         } else {
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = fullHeight),
+                Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
+                    .heightIn(min = fullHeight - statusBar),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(Modifier.statusBarsPadding()) {
+                Column {
                     Header(today)
                     Box(Modifier.padding(horizontal = 20.dp)) { notice() }
                 }

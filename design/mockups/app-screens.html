@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HydroPal screens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<style>
+:root { --bg: #ddf4f1; --card: #fff; --ink: #12454f; --soft: #4a6d75; --accent: #ffab7e; --on-accent: #12454f; --teal: #0b7285; --bar: #1f93a6; --line: #cfe6e4; --danger: #a3341c; --wall: #3e6f86; }
+.dark { --bg: #0c2a32; --card: #143c47; --ink: #e4f7f5; --soft: #a9c9cd; --teal: #7fdbe4; --bar: #4bb9c8; --line: #2a5661; --danger: #ffb4a0; --wall: #06171c; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "Baloo 2", sans-serif; font-weight: 500; line-height: 1.3; background: #e4e8ea; color: #12454f; padding: 28px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.page-h { font-size: 26px; font-weight: 700; }
+.group { font-size: 21px; font-weight: 700; margin: 36px 0 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 28px; }
+.name { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.phone, .tablet { position: relative; overflow: hidden; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; border-radius: 40px; }
+.phone { width: 360px; height: 780px; }
+.tablet { width: 1160px; height: 740px; border-radius: 32px; flex-direction: row; }
+.pad { padding: 28px 20px 0; }
+.title { font-size: 28px; font-weight: 700; line-height: 1.15; }
+.grow { flex: 1; min-height: 0; }
+.soft { color: var(--soft); }
+.pill { background: var(--card); border-radius: 99px; padding: 5px 14px; font-weight: 600; white-space: nowrap; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.stage { position: relative; display: grid; justify-items: center; align-content: end; }
+.level { transition: transform .7s cubic-bezier(.3,1.3,.5,1); }
+.pool { position: relative; z-index: 1; background: var(--card); border-radius: 46% 54% 0 0 / 40px 30px 0 0; padding: 22px 20px 8px; text-align: center; }
+.left { font-size: 44px; font-weight: 800; line-height: 1; }
+.cups { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 30px; margin: 8px 0 4px; font-weight: 600; font-size: 17px; }
+.cups svg { width: 20px; height: 24px; fill: none; stroke: var(--teal); stroke-width: 2.4; stroke-linejoin: round; }
+.btn { width: 100%; min-height: 60px; border-radius: 30px; background: var(--accent); color: var(--on-accent); font-size: 21px; font-weight: 700; }
+.btn:active { transform: scale(.97); }
+.quiet { width: 100%; min-height: 48px; font-size: 17px; font-weight: 600; color: var(--teal); }
+.chips { display: flex; gap: 8px; margin-top: 10px; }
+.chips button { flex: 1; min-height: 48px; border-radius: 24px; background: var(--bg); font-size: 16px; font-weight: 600; }
+.chips [aria-pressed=true] { background: var(--teal); color: var(--card); }
+.nav { display: flex; background: var(--card); }
+.nav button { flex: 1; min-height: 62px; display: grid; place-items: center; align-content: center; font-size: 13px; font-weight: 600; color: var(--soft); }
+.nav svg, .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nav [aria-current] { color: var(--teal); font-weight: 800; }
+.tablet .nav { flex-direction: column; width: 104px; justify-content: center; gap: 14px; }
+.tablet .nav button { flex: 0 0 72px; }
+.toast { position: absolute; top: 92px; left: 20px; right: 20px; z-index: 4; display: flex; justify-content: space-between; align-items: center; background: #12454f; color: #fff; border-radius: 16px; padding: 2px 6px 2px 18px; opacity: 0; visibility: hidden; transition: opacity .2s; }
+.toast.on { opacity: 1; visibility: visible; }
+.toast button { min-height: 48px; padding: 0 14px; font-weight: 700; }
+.list { list-style: none; padding: 0; }
+.list li { display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--line); font-size: 17px; }
+.list li > :last-child { margin-left: auto; }
+.list b { font-weight: 700; }
+.sheet { background: var(--card); border-radius: 28px 28px 0 0; padding: 22px 20px 20px; }
+.scrim { position: absolute; inset: 0; background: #0c2a3299; }
+.drinks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+.drinks button { min-height: 84px; border-radius: 18px; background: var(--bg); font-size: 14px; font-weight: 600; line-height: 1.15; padding: 6px 2px; }
+.drinks button svg { display: block; margin: 0 auto 4px; }
+.drinks [aria-pressed=true] { background: var(--teal); color: var(--card); }
+.progress { height: 10px; border-radius: 5px; background: var(--card); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--bar); border-radius: 5px; }
+.ask { display: flex; align-items: center; gap: 14px; min-height: 48px; }
+.big { font-size: 72px; font-weight: 800; line-height: 1; }
+.chart { display: flex; align-items: flex-end; position: relative; height: 210px; border-bottom: 1.5px solid var(--soft); }
+.chart button { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.chart i { width: 24px; background: var(--bar); border-radius: 4px 4px 0 0; }
+.chart button[aria-pressed=true] i { background: var(--teal); outline: 3px solid var(--accent); }
+.chart svg { width: 18px; height: 18px; margin-bottom: 3px; color: var(--ink); }
+.goal { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--soft); pointer-events: none; }
+.goal span { position: absolute; left: 0; top: -21px; font-size: 13px; font-weight: 600; background: var(--card); padding-right: 6px; line-height: 1.4; }
+.days { display: flex; font-size: 14px; font-weight: 600; } .days span { flex: 1; text-align: center; padding-top: 4px; }
+.panel { background: var(--card); border-radius: 28px; padding: 18px; }
+.share { display: grid; grid-template-columns: 66px 1fr 72px; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; min-height: 30px; }
+.share i { height: 12px; background: var(--bar); border-radius: 0 4px 4px 0; } .share span:last-child { text-align: right; }
+.badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; text-align: center; font-size: 15px; font-weight: 600; line-height: 1.2; }
+.badges small { display: block; font-size: 13px; color: var(--soft); font-weight: 500; }
+.badges svg { display: block; margin: 0 auto 2px; width: 74px; height: 86px; }
+.switch { width: 52px; height: 32px; border-radius: 16px; background: var(--teal); position: relative; } .switch::after { content: ""; position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--card); }
+.wall { background: var(--wall); padding: 60px 18px 0; gap: 22px; }
+.note { background: var(--card); border-radius: 24px; padding: 14px 16px; } .note .acts { display: flex; gap: 8px; margin-top: 6px; } .note .acts button { min-height: 48px; padding: 0 12px; color: var(--teal); font-weight: 700; }
+.widget { background: var(--bg); border: 1px solid var(--line); border-radius: 28px; padding: 14px; display: flex; align-items: center; gap: 12px; }
+.widget .btn { width: 104px; min-height: 48px; font-size: 16px; margin-left: auto; }
+.switcher { position: sticky; top: 12px; z-index: 9; width: 240px; } .switcher button { background: #fff; }
+.mood { width: 150px; text-align: center; font-weight: 600; }
+.icon { background: #ffab7e; display: grid; place-items: center; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<h1 class="page-h">HydroPal screens, style A</h1>
+<p>The first Home screen works: add drinks and watch the amount left and the cups count down. In History, tap a bar.</p>
+<div class="chips switcher" role="group" aria-label="Preview theme"><button data-theme="Light">Light</button><button data-theme="Dark">Dark</button></div>
+<main id="main"></main>
+
+<script>
+const GOAL = 2200, CUP = 250;
+const fmt = n => n.toLocaleString("en-US");
+const ICON = {
+  home: '<path d="M12 3c1 3 6 7 6 11.5a6 6 0 0 1-12 0C6 10 11 6 12 3Z"/>',
+  hist: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+  badge: '<circle cx="12" cy="9" r="5.5"/><path d="m8.500 14-1.500 7 5-3 5 3-1.500-7"/>',
+  set: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>',
+  glass: '<path d="M6 4h12l-1.500 16h-9ZM7 11h10"/>', mug: '<path d="M5 8h11v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4ZM16 10h2a2.500 2.500 0 0 1 0 5h-2M9 3v2M12 3v2"/>',
+  bottle: '<path d="M10 3h4v4l2 3v10H8V10l2-3ZM8 14h8"/>', can: '<path d="M7 5h10v14H7ZM7 8h10M9 3h6"/>',
+  fizz: '<path d="M6 4h12l-1.500 16h-9Z"/><path d="M10 10v.01M14 9v.01M12 14v.01M10 17v.01"/>',
+  check: '<path d="m5 13 4 4L19 7"/>', back: '<path d="m14 6-6 6 6 6"/>',
+};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const CUP_SVG = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M3 3h14l-2 18H5Z"/></svg>';
+const DROP = "M112 14C124 52 204 104 204 166c0 52-42 82-94 82s-94-30-94-82C16 104 100 56 112 14Z";
+
+const EYES = {
+  open: '<ellipse cx="76" cy="160" rx="10" ry="13"/><ellipse cx="144" cy="160" rx="10" ry="13"/><circle cx="79" cy="155" r="4" fill="#fff"/><circle cx="147" cy="155" r="4" fill="#fff"/>',
+  sad: '<ellipse cx="76" cy="164" rx="9" ry="11"/><ellipse cx="144" cy="164" rx="9" ry="11"/><g class="st"><path d="M62 146l20-7M158 146l-20-7"/></g>',
+  joy: '<g class="st"><path d="M63 164q13-18 26 0M131 164q13-18 26 0"/></g>',
+  shut: '<g class="st"><path d="M63 160q13 12 26 0M131 160q13 12 26 0"/></g>',
+};
+const MOUTH = {
+  frown: '<g class="st"><path d="M98 194q12-11 24 0"/></g>', smile: '<g class="st"><path d="M97 181q13 12 26 0"/></g>',
+  open: '<path d="M95 177q15 20 30 0Z" stroke="#12454f" stroke-width="5" stroke-linejoin="round"/>',
+  big: '<path d="M88 174h44c0 34-44 34-44 0Z" stroke="#12454f" stroke-width="5" stroke-linejoin="round"/><path d="M99 192q11-8 22 0-11 9-22 0Z" fill="#ff8f6b"/>',
+  small: '<ellipse cx="110" cy="184" rx="6" ry="5"/>',
+};
+const MOODS = { thirsty: ["sad", "frown"], okay: ["open", "smile"], happy: ["open", "open"], celebrating: ["joy", "big"], sleeping: ["shut", "small"] };
+let dropId = 0;
+const shift = share => 248 - Math.min(share, 1) * 246;
+function face(mood) {
+  const [eyes, mouth] = MOODS[mood];
+  return `<g fill="#12454f">${EYES[eyes]}${MOUTH[mouth]}</g><g fill="#ffab7e"><ellipse cx="54" cy="184" rx="13" ry="8"/><ellipse cx="166" cy="184" rx="13" ry="8"/></g>`
+    .replaceAll('class="st"', 'fill="none" stroke="#12454f" stroke-width="7" stroke-linecap="round"');
+}
+function drop(mood, share, width) {
+  const id = `d${dropId++}`;
+  const extra = mood === "celebrating" ? '<g stroke-width="8" stroke-linecap="round"><path d="M34 50l-12-14M186 48l12-14" stroke="#ff8f6b"/><path d="M14 92-2 88M206 90l16-4" stroke="#f2c230"/><path d="M62 26 58 8M160 24l5-17" stroke="#1f93a6"/></g>'
+    : mood === "sleeping" ? '<g fill="none" stroke="#1f93a6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M172 62h18l-18 20h18M198 26h13l-13 15h13"/></g>' : "";
+  return `<svg viewBox="-4 0 228 260" width="${width}" role="img" aria-label="${mood} droplet"><defs><clipPath id="${id}"><path d="${DROP}"/></clipPath></defs>
+    <path d="${DROP}" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+    <g clip-path="url(#${id})"><g class="level" style="transform:translateY(${shift(share)}px)"><path d="M-60 10q35-18 70 0t70 0 70 0 70 0 70 0V300H-60Z" fill="#8edfe3"/><path d="M-90 20q35-16 70 0t70 0 70 0 70 0 70 0V300H-90Z" fill="#54c5d2"/></g></g>
+    <g class="face">${face(mood)}</g>${extra}</svg>`;
+}
+const nav = on => `<nav class="nav" aria-label="Main">${[["home", "Home"], ["hist", "History"], ["badge", "Badges"], ["set", "Settings"]]
+  .map(([i, n]) => `<button ${n === on ? 'aria-current="page"' : ""}>${ico(i)}${n}</button>`).join("")}</nav>`;
+
+function leftBlock(total) {
+  const left = Math.max(0, GOAL - total), cups = Math.ceil(left / CUP);
+  if (!left) return `<div class="left">Goal reached!</div><div class="cups">${fmt(total)} ml today</div><p class="soft">Reminders are back tomorrow at 7:00 AM</p>`;
+  return `<div class="left">${fmt(left)} ml to go</div><div class="cups">${CUP_SVG.repeat(cups)}<span>${cups} ${cups === 1 ? "cup" : "cups"} left</span></div>
+    <p class="soft">${fmt(total)} of ${fmt(GOAL)} ml today. Next sip 2:40 PM</p>`;
+}
+const addBlock = `<div style="height:12px"></div><button class="btn" data-add="250">Add 250 ml water</button>
+  <div class="chips"><button data-add="150">150</button><button data-add="350">350</button><button data-add="500">500</button><button>Other</button></div>`;
+const home = (total, mood, hello) => `<div class="pad top"><div class="title" style="font-size:24px">${hello}</div><span class="pill">${total >= GOAL ? 5 : 4}-day streak</span></div>
+  <div class="toast" role="status"><span></span><button>Undo</button></div>
+  <div class="stage grow"><div class="hero" style="margin-bottom:-26px">${drop(mood, total / GOAL, 236)}</div></div>
+  <div class="pool"><div class="live">${leftBlock(total)}</div>${addBlock}<button class="quiet">See today's drinks</button></div>${nav("Home")}`;
+
+const TODAY = [["1:05 PM", "Water", 250, "glass"], ["11:30 AM", "Sparkling water", 250, "fizz"], ["10:10 AM", "Water", 350, "glass"], ["8:40 AM", "Water", 250, "glass"], ["7:15 AM", "Water", 150, "glass"]];
+const todayList = `<ul class="list">${TODAY.map(([t, n, a, i]) => `<li>${ico(i)}<div><b>${n}</b><div class="soft" style="font-size:15px">${t}</div></div><b>${a} ml</b></li>`).join("")}</ul>`;
+const DRINKS = [["Water", "glass"], ["Sparkling", "fizz"], ["Sports", "bottle"], ["Tea", "mug"], ["Coffee", "mug"], ["Milk", "glass"], ["Juice", "glass"], ["Soft drink", "can"]];
+
+const ask = (step, body, action, extra = "") => `<div class="pad grow" style="display:flex;flex-direction:column">
+  <div class="ask"><button aria-label="Back" style="width:48px;height:48px">${ico("back")}</button><div class="progress grow" style="min-height:10px"><i style="width:${step / 11 * 100}%"></i></div></div>${body}</div>
+  <div style="padding:0 20px 24px"><button class="btn">${action}</button>${extra}</div>`;
+
+const WEEK = [["Mon", 1700], ["Tue", 1900], ["Wed", 2200], ["Thu", 2450], ["Fri", 2300], ["Sat", 2250], ["Sun", 1250]];
+const MAX = 2800;
+const chart = () => `<div class="chart">${WEEK.map(([d, v], i) => `<button data-day="${i}" aria-pressed="${i === 6}" aria-label="${d}, ${fmt(v)} ml">${v >= GOAL ? ico("check") : ""}<i style="height:${v / MAX * 100}%"></i></button>`).join("")}
+  <div class="goal" style="bottom:${GOAL / MAX * 100}%"><span>Goal ${fmt(GOAL)}</span></div></div><div class="days" aria-hidden="true">${WEEK.map(([d]) => `<span>${d}</span>`).join("")}</div>
+  <p class="picked" role="status" style="font-size:17px;font-weight:600;margin-top:8px"></p>`;
+const range = `<div class="chips" style="margin:12px 0">${["Day", "Week", "Month", "Year"].map(r => `<button style="background:${r === "Week" ? "" : "var(--card)"}" aria-pressed="${r === "Week"}">${r}</button>`).join("")}</div>`;
+const facts = `<ul class="list"><li>Daily average <b>2,133 ml</b></li><li>Goal met <b>4 of 6 days</b></li><li style="border:0">Best day <b>Thu, 2,450 ml</b></li></ul>`;
+const share = [["Water", 70], ["Tea", 15], ["Coffee", 10], ["Juice", 5]].map(([n, p]) => `<div class="share"><span>${n}</span><i style="width:${p / 70 * 100}%"></i><span>${p}%</span></div>`).join("");
+
+const badge = (label, name, note, got) => `<div><svg viewBox="0 0 220 260" aria-hidden="true"><path d="${DROP}" fill="${got ? "#54c5d2" : "none"}" stroke="${got ? "#fff" : "var(--soft)"}" stroke-width="${got ? 14 : 8}" ${got ? "" : 'stroke-dasharray="16 14"'} stroke-linejoin="round"/>
+  <text x="110" y="196" text-anchor="middle" font-size="76" font-weight="800" fill="${got ? "#12454f" : "var(--soft)"}">${label}</text></svg>${name}<small>${note}</small></div>`;
+const setRow = (n, v) => `<li>${n}<b>${v}</b></li>`;
+
+const SCREENS = {
+  "Home": [
+    ["Home, working demo", home(1250, "happy", "Hi Sam,<br>nice sipping!"), "demo"],
+    ["Goal reached", home(2250, "celebrating", "You did it,<br>Sam!")],
+    ["Choose another drink", `<div class="pad title" style="font-size:24px">Hi Sam,<br>nice sipping!</div><div class="stage grow">${drop("happy", .57, 200)}</div><div class="scrim"></div>
+      <div class="sheet" style="position:relative"><div class="title" style="font-size:23px">What did you drink?</div><div class="drinks">${DRINKS.map(([n, i]) => `<button aria-pressed="${n === "Tea"}">${ico(i)}${n}</button>`).join("")}</div>
+      <div class="top" style="margin-bottom:4px"><button class="pill" style="background:var(--bg);width:56px;height:56px;font-size:26px" aria-label="Less">&minus;</button><div style="font-size:34px;font-weight:800">200 ml</div><button class="pill" style="background:var(--bg);width:56px;height:56px;font-size:26px" aria-label="More">+</button></div>
+      <p class="soft" style="text-align:center;margin-bottom:12px">Tea counts 95%, so this adds 190 ml</p><button class="btn">Add 200 ml tea</button></div>`],
+    ["Today's drinks", `<div class="pad"><div class="ask"><button aria-label="Back" style="width:40px;height:48px">${ico("back")}</button><div class="title">Today</div></div><p style="font-size:18px;font-weight:600">1,250 ml so far, 950 ml to go</p><div class="panel" style="margin-top:14px;padding:4px 18px">${todayList}</div><p class="soft" style="margin-top:12px">Tap a drink to change or delete it.</p></div><div class="grow"></div>${nav("Home")}`],
+    ["Behind on water", home(500, "thirsty", "Hi Sam,<br>time for a sip")],
+  ],
+  "Onboarding (every question uses the same layout)": [
+    ["1. Welcome", `<div class="stage grow">${drop("happy", .62, 260)}</div><div class="pool" style="padding:34px 24px 24px"><div class="title">Hi, I'm your HydroPal</div><p style="font-size:18px;margin:8px 0 20px">Answer a few questions and I'll work out how much you should drink each day. It takes about a minute.</p><button class="btn">Get started</button><p class="soft" style="margin-top:12px">No account. Your answers stay on this device.</p></div>`],
+    ["4. Weight", ask(4, `<div class="title" style="margin-top:20px">How much do you weigh?</div><p style="font-size:17px;margin-top:6px">Bigger bodies need more water.</p><div class="grow" style="display:grid;place-content:center;text-align:center"><div class="big">54</div><div style="font-size:22px;font-weight:600">kg</div><div style="display:flex;gap:16px;margin-top:22px"><button class="pill" style="width:76px;height:64px;font-size:30px" aria-label="Less">&minus;</button><button class="pill" style="width:76px;height:64px;font-size:30px" aria-label="More">+</button></div><button class="quiet" style="margin-top:8px">Type it instead</button></div>`, "Next")],
+    ["7. Activity", ask(7, `<div class="title" style="margin-top:20px">How active are you most days?</div><div style="display:grid;gap:12px;margin-top:24px">${[["Low", "Mostly sitting"], ["Moderate", "On your feet, or some exercise"], ["High", "Hard exercise or physical work"]].map(([a, b], i) => `<button style="text-align:left;min-height:84px;border-radius:24px;padding:12px 20px;background:${i === 1 ? "var(--teal)" : "var(--card)"};color:${i === 1 ? "var(--card)" : ""};font-size:16px" aria-pressed="${i === 1}"><b style="font-size:20px;display:block">${a}</b>${b}</button>`).join("")}</div>`, "Next")],
+    ["10. Your goal", ask(10, `<div class="title" style="margin-top:12px">Your daily goal</div><div class="big" style="font-size:58px;margin:10px 0 2px">2,200 ml</div><p style="font-size:17px;font-weight:600">About 9 cups of 250 ml</p>
+      <input type="range" min="500" max="5000" step="50" value="2200" aria-label="Daily goal in ml" style="width:100%;height:48px;accent-color:var(--bar)"><div class="panel" style="padding:4px 18px"><ul class="list"><li>Base for your weight <b>1,440 ml</b></li><li>Moderate activity <b>+250 ml</b></li><li style="border:0">Hot climate <b>+500 ml</b></li></ul></div>
+      <p style="font-size:15px;margin-top:12px">This is an estimate, not medical advice. If you are pregnant, breastfeeding, or have a heart or kidney condition, use the amount your doctor gave you.</p>`, "Use this goal")],
+    ["11. Reminders", ask(11, `<div class="stage" style="margin-top:22px">${drop("okay", .5, 170)}</div><div class="title" style="margin-top:22px">Want a nudge to drink?</div><p style="font-size:18px;margin-top:8px">I'll remind you between 7:00 AM and 10:00 PM. I skip a turn if you just drank, and stop when you reach your goal.</p>`, "Turn on reminders", '<button class="quiet">Not now</button>')],
+  ],
+  "History, badges, settings, outside the app": [
+    ["History", `<div class="pad grow"><div class="title">History</div>${range}<div class="panel">${chart()}</div><div class="panel" style="margin-top:12px;padding:0 18px">${facts}</div></div>${nav("History")}`],
+    ["Badges", `<div class="pad grow"><div class="title">4-day streak</div><p style="font-size:17px;margin:2px 0 18px">3 more days for your next badge. Best so far: 6 days.</p><div class="badges">${badge("1", "First drink", "Earned", 1)}${badge("&#10003;", "First goal", "Earned", 1)}${badge("3", "3-day streak", "Earned", 1)}${badge("7", "7-day streak", "4 of 7", 0)}${badge("30", "30-day streak", "4 of 30", 0)}${badge("100", "100-day streak", "4 of 100", 0)}${badge("100", "100 drinks", "62 of 100", 0)}${badge("5", "5 drink types", "4 of 5", 0)}</div></div>${nav("Badges")}`],
+    ["Settings", `<div class="pad grow"><div class="title">Settings</div><div class="panel" style="margin-top:12px;padding:2px 18px"><ul class="list">${setRow("Daily goal", "2,200 ml")}${setRow("About you", "Edit")}${setRow("Usual cup", "250 ml")}${setRow("Awake", "7 AM to 11 PM")}<li>Reminders<button class="switch" role="switch" aria-checked="true" aria-label="Reminders"></button></li>${setRow("Units", "ml, kg")}<li style="display:block;padding:10px 0">Theme<div class="chips" style="margin-top:6px">${["System", "Light", "Dark"].map(t => `<button data-theme="${t}">${t}</button>`).join("")}</div></li>${setRow("Backup", "Save or restore")}<li style="border:0">Updates<b>Check now</b></li></ul></div><button class="quiet" style="color:var(--danger)">Delete all data</button></div>${nav("Settings")}`],
+    ["Notification, widget and update", `<div class="note"><b style="font-size:17px">Time for a sip, Sam</b><p>950 ml to go. That's 4 cups.</p><div class="acts"><button>Add 250 ml</button><button>Snooze 15 min</button></div></div>
+      <div class="widget">${drop("happy", .57, 76)}<div><b style="font-size:21px;line-height:1.1;display:block">950 ml<br>to go</b>4 cups left</div><button class="btn">+250 ml</button></div>
+      <div class="note"><b style="font-size:17px">HydroPal 1.1.0 is ready</b><p>Adds a month chart and fixes late reminders. Your data stays.</p><div class="acts"><button>Update</button><button>Later</button></div></div>`, "wall"],
+  ],
+};
+const TABLETS = [
+  ["Tablet Home", `${nav("Home")}<div class="grow" style="display:flex;flex-direction:column"><div class="pad top"><div class="title">Hi Sam, nice sipping!</div><span class="pill">4-day streak</span></div><div class="stage grow"><div style="margin-bottom:-26px">${drop("happy", 1250 / GOAL, 270)}</div></div><div class="pool" style="padding:24px 90px 26px">${leftBlock(1250)}${addBlock}</div></div>
+    <div style="width:380px;background:var(--card);border-left:1px solid var(--line);padding:30px 24px"><div class="title">Today</div>${todayList}<p class="soft" style="margin-top:12px">Tap a drink to change or delete it.</p></div>`],
+  ["Tablet History", `${nav("History")}<div class="grow pad" style="padding-bottom:24px"><div class="title">History</div>${range}<div style="display:flex;gap:18px"><div class="panel grow tall">${chart()}</div><div style="width:350px;display:grid;gap:18px;align-content:start"><div class="panel" style="padding:4px 18px">${facts}</div><div class="panel"><b style="font-size:19px">What you drank</b>${share}</div></div></div></div>`],
+];
+
+const frame = (cls, [name, html, extra = ""]) => `<section><h3 class="name">${name}</h3><div class="${cls} ${extra}">${html}</div></section>`;
+document.getElementById("main").innerHTML =
+  Object.entries(SCREENS).map(([g, list]) => `<h2 class="group">${g}</h2><div class="row">${list.map(s => frame("phone", s)).join("")}</div>`).join("")
+  + `<h2 class="group">Tablet</h2><div class="row">${TABLETS.map(s => frame("tablet", s)).join("")}</div>`
+  + `<h2 class="group">Droplet moods</h2><div class="row" style="background:#ddf4f1;border-radius:28px;padding:22px">${[["thirsty", .12, "Thirsty"], ["okay", .4, "Okay"], ["happy", .65, "Happy"], ["celebrating", 1, "Celebrating"], ["sleeping", .8, "Sleeping"]].map(([m, l, n]) => `<div class="mood">${drop(m, l, 130)}<br>${n}</div>`).join("")}</div>`
+  + `<h2 class="group">App icon</h2><div class="row" style="align-items:end">${[[192, "50%"], [96, "28%"], [48, "50%"]].map(([s, r]) => `<div class="icon" style="width:${s}px;height:${s}px;border-radius:${r}">${drop("happy", .62, s * .7)}</div>`).join("")}</div>`;
+document.querySelectorAll(".tall .chart").forEach(c => c.style.height = "400px");
+
+document.querySelectorAll(".chart").forEach(c => {
+  const text = c.parentElement.querySelector(".picked"), bars = [...c.querySelectorAll("button")];
+  const pick = i => {
+    const [d, v] = WEEK[i], gap = GOAL - v;
+    bars.forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+    text.textContent = `${d}${i === 6 ? " (today)" : ""}: ${fmt(v)} ml, ${gap > 0 ? `${fmt(gap)} ml ${i === 6 ? "to go" : "short"}` : "goal met"}`;
+  };
+  bars.forEach((b, i) => b.onclick = () => pick(i)); pick(6);
+});
+
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+let theme = "System";
+function applyTheme() {
+  const dark = theme === "Dark" || (theme === "System" && systemDark.matches);
+  document.querySelectorAll(".phone, .tablet").forEach(f => f.classList.toggle("dark", dark));
+  document.querySelectorAll("[data-theme]").forEach(b => b.setAttribute("aria-pressed",
+    b.closest(".switcher") ? b.dataset.theme === (dark ? "Dark" : "Light") : b.dataset.theme === theme));
+}
+document.querySelectorAll("[data-theme]").forEach(b => b.onclick = () => { theme = b.dataset.theme; applyTheme(); });
+systemDark.addEventListener("change", applyTheme);
+applyTheme();
+
+const demo = document.querySelector(".demo"), toast = demo.querySelector(".toast");
+let log = [1250], timer;
+function render() {
+  const total = log.reduce((a, b) => a + b, 0), done = total >= GOAL;
+  demo.querySelector(".live").innerHTML = leftBlock(total);
+  demo.querySelector(".level").style.transform = `translateY(${shift(total / GOAL)}px)`;
+  demo.querySelector(".face").innerHTML = face(done ? "celebrating" : "happy");
+}
+demo.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+  log = [...log, +b.dataset.add]; render();
+  toast.querySelector("span").textContent = `Added ${b.dataset.add} ml`; toast.classList.add("on");
+  clearTimeout(timer); timer = setTimeout(() => toast.classList.remove("on"), 5000);
+});
+toast.querySelector("button").onclick = () => { log = log.slice(0, -1); toast.classList.remove("on"); render(); };
+</script>
+</body>
+</html>

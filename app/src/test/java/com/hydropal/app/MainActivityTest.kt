@@ -69,6 +69,15 @@ class MainActivityTest {
         waitFor("1,950 ml to go")
         tap("Undo")
         waitFor("2,200 ml to go")
+
+        tap("Add 250 ml water")
+        waitFor("1,950 ml to go")
+        tap("History")
+        waitFor("250 ml, 1,950 ml to go")
+        waitFor("What you drank")
+        tap("Badges")
+        waitFor("Reach your daily goal to start a streak.")
+        rule.onNodeWithContentDescription("First drink. Earned").assertIsDisplayed()
     }
 
     @Test

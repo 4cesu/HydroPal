@@ -4,6 +4,7 @@ import com.hydropal.app.domain.DayTotal
 import com.hydropal.app.domain.Drink
 import com.hydropal.app.domain.DrinkType
 import com.hydropal.app.domain.DropletMood
+import com.hydropal.app.domain.Period
 import com.hydropal.app.domain.Streaks
 import com.hydropal.app.domain.calculateStreaks
 import com.hydropal.app.domain.cupsLeft
@@ -89,6 +90,14 @@ class Hydration(
         onChanged()
     }
 
+    fun observeDrinks(day: LocalDate): Flow<List<Drink>> = drinks.observeDrinks(day)
+
+    fun observeAllDayTotals(): Flow<List<DayTotal>> = drinks.observeDayTotals(FIRST_DAY, LAST_DAY)
+
+    fun observeTypeTotals(period: Period): Flow<List<TypeTotal>> = drinks.observeTypeTotals(period.from, period.to)
+
+    fun observeCounts(): Flow<DrinkCounts> = drinks.observeCounts()
+
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeToday(): Flow<Today> {
         val clock = combine(settings, ticks()) { settings, now -> settings to now }
@@ -96,7 +105,7 @@ class Hydration(
             .map { (settings, now) -> settings.schedule.dayOf(now, time.zone()) }
             .distinctUntilChanged()
             .flatMapLatest { day ->
-                combine(drinks.observeDrinks(day), drinks.observeDayTotals(FIRST_DAY, LAST_DAY)) { drinks, totals ->
+                combine(drinks.observeDrinks(day), observeAllDayTotals()) { drinks, totals ->
                     DayData(day, drinks, totals)
                 }
             }

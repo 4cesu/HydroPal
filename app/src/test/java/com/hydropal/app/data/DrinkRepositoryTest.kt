@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.hydropal.app.domain.DaySchedule
 import com.hydropal.app.domain.DayTotal
 import com.hydropal.app.domain.DrinkType
+import com.hydropal.app.domain.HistoryRange
+import com.hydropal.app.domain.historyBars
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -141,5 +143,23 @@ class DrinkRepositoryTest {
         secondRun.close()
 
         assertEquals(1, drinks.size)
+    }
+
+    @Test
+    fun `charts match the database over a full year`() = runTest {
+        val ids = (0L until 365).map { back ->
+            log("${day.minusDays(back)}T10:00", ml = 1000 + back.toInt())
+            log("${day.minusDays(back)}T15:00", ml = 500, type = DrinkType.TEA)
+        }
+        repository.delete(ids[10])
+        val period = HistoryRange.YEAR.periodWith(day, day)
+
+        val bars = historyBars(HistoryRange.YEAR, period, repository.observeDayTotals(period.from, period.to).first(), 2000)
+        val types = repository.observeTypeTotals(period.from, period.to).first()
+
+        val days = (0 until 365).filter { !day.minusDays(it.toLong()).isBefore(period.from) }
+        assertEquals(days.sumOf { 1000 + it + if (it == 10) 0 else 475 }, bars.flatMap { it.days }.sumOf { it.countedMl })
+        assertEquals(listOf(DrinkType.WATER, DrinkType.TEA), types.map { it.type })
+        assertEquals(500 * (days.size - 1), types[1].amountMl)
     }
 }

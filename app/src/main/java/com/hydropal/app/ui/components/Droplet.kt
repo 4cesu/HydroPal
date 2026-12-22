@@ -32,7 +32,7 @@ private const val VIEW_LEFT = 4f
 private const val WATER_BOTTOM = 248f
 private const val WATER_TRAVEL = 246f
 
-private val Water = Color(0xFF54C5D2)
+internal val Water = Color(0xFF54C5D2)
 private val BackWave = Color(0xFF8EDFE3)
 private val Face = Color(0xFF12454F)
 private val Cheek = Color(0xFFFFAB7E)
@@ -44,7 +44,7 @@ internal const val DROP_PATH = "M112 14C124 52 204 104 204 166c0 52-42 82-94 82s
 
 private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 
-private val Body = path(DROP_PATH)
+internal val DropletBody = path(DROP_PATH)
 private val WaveBack = path("M-60 10q35-18 70 0t70 0 70 0 70 0 70 0V300H-60Z")
 private val WaveFront = path("M-90 20q35-16 70 0t70 0 70 0 70 0 70 0V300H-90Z")
 private val SadBrows = path("M62 146l20-7M158 146l-20-7")
@@ -86,9 +86,9 @@ fun DrawScope.drawDroplet(mood: DropletMood, level: Float) {
         scale(scale, scale, Offset.Zero)
         translate(VIEW_LEFT, 0f)
     }) {
-        drawPath(Body, Color.White)
-        drawPath(Body, Color.White, style = Stroke(width = 16f, join = StrokeJoin.Round))
-        clipPath(Body) {
+        drawPath(DropletBody, Color.White)
+        drawPath(DropletBody, Color.White, style = Stroke(width = 16f, join = StrokeJoin.Round))
+        clipPath(DropletBody) {
             translate(top = WATER_BOTTOM - level * WATER_TRAVEL) {
                 drawPath(WaveBack, BackWave)
                 drawPath(WaveFront, Water)

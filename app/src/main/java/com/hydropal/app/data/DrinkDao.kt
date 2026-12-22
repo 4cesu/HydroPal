@@ -32,6 +32,9 @@ data class DailyGoalEntity(
     @ColumnInfo(name = "goal_ml") val goalMl: Int,
 )
 
+/** Actual ml drunk of one type. */
+data class TypeTotal(val type: DrinkType, val amountMl: Int)
+
 data class DrinkCounts(val drinks: Int, val types: Int)
 
 @Dao
@@ -70,6 +73,14 @@ interface DrinkDao {
         """,
     )
     fun observeDayTotals(from: LocalDate, to: LocalDate): Flow<List<DayTotal>>
+
+    @Query(
+        """
+        SELECT type, SUM(amount_ml) AS amountMl FROM drink_entry
+        WHERE day BETWEEN :from AND :to GROUP BY type ORDER BY amountMl DESC, type
+        """,
+    )
+    fun observeTypeTotals(from: LocalDate, to: LocalDate): Flow<List<TypeTotal>>
 
     @Query("SELECT COUNT(*) AS drinks, COUNT(DISTINCT type) AS types FROM drink_entry")
     fun observeCounts(): Flow<DrinkCounts>

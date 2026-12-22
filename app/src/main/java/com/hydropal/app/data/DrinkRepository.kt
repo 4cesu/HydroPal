@@ -45,6 +45,9 @@ class DrinkRepository(private val dao: DrinkDao) {
     /** Oldest first. Days without drinks are left out. */
     fun observeDayTotals(from: LocalDate, to: LocalDate): Flow<List<DayTotal>> = dao.observeDayTotals(from, to)
 
+    /** Largest first. */
+    fun observeTypeTotals(from: LocalDate, to: LocalDate): Flow<List<TypeTotal>> = dao.observeTypeTotals(from, to)
+
     fun observeCounts(): Flow<DrinkCounts> = dao.observeCounts()
 
     private fun requireAmount(amountMl: Int) =

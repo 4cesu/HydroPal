@@ -6,12 +6,19 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.hydropal.app.HydroPalApplication
+import com.hydropal.app.data.DrinkCounts
 import com.hydropal.app.data.Hydration
 import com.hydropal.app.data.Settings
 import com.hydropal.app.data.Today
+import com.hydropal.app.data.TypeTotal
+import com.hydropal.app.domain.DayTotal
+import com.hydropal.app.domain.Drink
 import com.hydropal.app.domain.DrinkType
+import com.hydropal.app.domain.Period
 import com.hydropal.app.reminders.Reminders
 import java.time.Instant
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +35,14 @@ class AppViewModel(private val hydration: Hydration, private val reminders: Remi
     val today: StateFlow<Today?> = hydration.observeToday().stateIn(viewModelScope, WHILE_VISIBLE, null)
 
     val nextReminder: StateFlow<Instant?> = reminders.nextAt
+
+    val dayTotals: StateFlow<List<DayTotal>?> =
+        hydration.observeAllDayTotals().stateIn(viewModelScope, WHILE_VISIBLE, null)
+    val counts: StateFlow<DrinkCounts?> = hydration.observeCounts().stateIn(viewModelScope, WHILE_VISIBLE, null)
+
+    fun drinksOn(day: LocalDate): Flow<List<Drink>> = hydration.observeDrinks(day)
+
+    fun typeTotals(period: Period): Flow<List<TypeTotal>> = hydration.observeTypeTotals(period)
 
     private val _justLogged = MutableStateFlow<LoggedDrink?>(null)
     val justLogged: StateFlow<LoggedDrink?> = _justLogged.asStateFlow()

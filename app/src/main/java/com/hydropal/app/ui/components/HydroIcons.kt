@@ -19,6 +19,7 @@ object HydroIcons {
         "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5ZM8 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5Z",
     )
     val Back = icon("Back", "M14 6l-6 6 6 6")
+    val Forward = icon("Forward", "M10 6l6 6-6 6")
     val Check = icon("Check", "M5 13l4 4L19 7")
     val Plus = icon("Plus", "M12 5v14M5 12h14")
     val Minus = icon("Minus", "M5 12h14")

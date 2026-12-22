@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 to 4 done, Phase 5 in progress.**
+Status: **plan approved 2026-12-23. Phases 0 to 5 done, Phase 6 in progress.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -180,7 +180,7 @@ Same tools as Pomocard and QuizRun, which are already on this PC.
 | Language and screens | Kotlin, Jetpack Compose, Material 3 |
 | Database | Room for drinks and goals, DataStore for settings |
 | Reminders | AlarmManager and broadcast receivers |
-| Widget | Jetpack Glance |
+| Widget | Android RemoteViews. Glance was planned, but it adds permissions this app does not need |
 | Charts | Drawn with Compose, no chart library |
 | Updates | OkHttp, GitHub Releases API, Android PackageInstaller |
 | Tests | JUnit, Robolectric, Compose UI tests |
@@ -250,7 +250,7 @@ Work in order. A phase is finished only when its "Done when" is true. Then tick 
 - [x] **Phase 4: Reminders.** Scheduling, notification buttons, snooze, test button.
       *Done when:* reminders arrive with the app closed, in idle mode and after restart, and the
       quick-add works without opening the app.
-- [ ] **Phase 5: History, streaks, badges.**
+- [x] **Phase 5: History, streaks, badges.**
       *Done when:* charts match the database with 0, 1 and 365 days of data.
 - [ ] **Phase 6: Widget, Settings, backup file.**
       *Done when:* app, notification and widget always show the same total, and a backup restores

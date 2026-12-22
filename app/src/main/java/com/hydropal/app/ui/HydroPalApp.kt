@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -33,7 +32,7 @@ import com.hydropal.app.ui.theme.HydroPalTheme
 import com.hydropal.app.ui.theme.hydroColors
 import com.hydropal.app.ui.theme.isDark
 
-private val TWO_PANE_WIDTH = 840.dp
+internal val TWO_PANE_WIDTH = 840.dp
 
 @Composable
 fun HydroPalApp(onDarkChanged: @Composable (Boolean) -> Unit = {}, viewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)) {
@@ -50,7 +49,7 @@ fun HydroPalApp(onDarkChanged: @Composable (Boolean) -> Unit = {}, viewModel: Ap
                 when {
                     loadedSettings == null -> Unit
                     !loadedSettings.onboardingDone -> OnboardingScreen(loadedSettings, viewModel::changeSettings)
-                    loadedToday != null -> HomeTab(loadedToday, viewModel)
+                    loadedToday != null -> MainShell(loadedToday, viewModel)
                 }
             }
         }
@@ -58,14 +57,14 @@ fun HydroPalApp(onDarkChanged: @Composable (Boolean) -> Unit = {}, viewModel: Ap
 }
 
 @Composable
-private fun HomeTab(today: Today, viewModel: AppViewModel) {
+internal fun HomeTab(today: Today, viewModel: AppViewModel) {
     val justLogged by viewModel.justLogged.collectAsStateWithLifecycle()
     val nextReminder by viewModel.nextReminder.collectAsStateWithLifecycle()
     val allowed = rememberNotificationsAllowed()
     val turnOnReminders = rememberTurnOnReminders { viewModel.changeSettings { it.copy(remindersOn = true) } }
     var showToday by rememberSaveable { mutableStateOf(false) }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(hydroColors.card).navigationBarsPadding()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val twoPane = maxWidth >= TWO_PANE_WIDTH
         if (showToday && !twoPane) {
             BackHandler { showToday = false }

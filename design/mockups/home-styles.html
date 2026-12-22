@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HydroPal home screen styles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+body { font-family: "Hanken Grotesk", sans-serif; background: #e4e8ea; color: #22313a; padding: 28px 20px 40px; }
+.intro { max-width: 1200px; margin: 0 auto 24px; }
+.intro h1 { font-size: 24px; font-weight: 600; }
+.intro p { margin-top: 4px; }
+.styles { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+.option h2 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.phone { position: relative; width: 370px; height: 800px; border-radius: 40px; overflow: hidden; display: flex; flex-direction: column; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 28px 22px 0; position: relative; z-index: 2; }
+.nav { display: flex; position: relative; z-index: 2; }
+.nav button { flex: 1; min-height: 64px; display: grid; place-items: center; align-content: center; gap: 3px; font-size: 13px; }
+.nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sizes { display: flex; gap: 8px; }
+.sizes button { flex: 1; min-height: 48px; }
+.undo { position: absolute; left: 20px; right: 20px; bottom: 80px; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 4px 18px; border-radius: 16px; background: #14343d; color: #fff; font-size: 16px; visibility: hidden; opacity: 0; transition: opacity .2s; }
+.undo.on { visibility: visible; opacity: 1; }
+.undo button { min-height: 48px; padding: 0 14px; font-weight: 700; }
+
+/* A: soft and playful */
+.a { background: #ddf4f1; color: #12454f; font-family: "Baloo 2", sans-serif; font-weight: 600; }
+.a .hello { font-size: 24px; font-weight: 700; line-height: 1.15; }
+.a .streak { background: #fff; border-radius: 99px; padding: 6px 14px; font-size: 16px; }
+.a .stage { flex: 1; position: relative; display: grid; justify-items: center; align-content: end; min-height: 0; }
+.a .stage svg { width: 268px; height: 318px; margin-bottom: -26px; }
+.a .level { transition: transform .7s cubic-bezier(.3,1.3,.5,1); }
+.a .pool { position: relative; z-index: 1; background: #fff; border-radius: 46% 54% 0 0 / 44px 34px 0 0; padding: 26px 20px 8px; text-align: center; }
+.a .amount { font-size: 42px; font-weight: 800; line-height: 1; }
+.a .sub { font-size: 17px; margin: 4px 0 14px; }
+.a .add { width: 100%; min-height: 64px; border-radius: 32px; background: #ffab7e; font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+.a .add:active { transform: scale(.97); }
+.a .sizes button { background: #ddf4f1; border-radius: 24px; font-size: 16px; }
+.a .nav { background: #fff; }
+.a .nav button { color: #4a6d75; }
+.a .nav [aria-current] { color: #0b7285; font-weight: 800; }
+
+/* B: clean and calm */
+.b { background: #fafcfd; color: #1b2c38; }
+.b .jug { flex: 1; position: relative; min-height: 0; }
+.b .water { position: absolute; left: 0; right: 0; bottom: 0; background: #c6e0f5; transition: height .8s cubic-bezier(.3,.9,.4,1); }
+.b .water svg { position: absolute; right: 104px; top: -52px; width: 70px; height: 82px; }
+.b .tick { position: absolute; right: 0; width: 26px; border-top: 1.5px solid #5d7686; }
+.b .tick span { position: absolute; right: 34px; top: -11px; font-size: 15px; white-space: nowrap; color: #3f5766; }
+.b .tick.goal { width: 100%; border-top: 1.5px dashed #2563a8; }
+.b .tick.goal span { right: 22px; top: -25px; color: #1f5794; font-weight: 600; }
+.b .read { position: absolute; left: 22px; top: 82px; z-index: 1; }
+.b .amount { font-size: 60px; font-weight: 400; letter-spacing: -2.5px; line-height: 1; }
+.b .sub { font-size: 17px; line-height: 1.45; margin-top: 8px; }
+.b .top { font-size: 17px; }
+.b .hello { font-weight: 600; }
+.b .controls { padding: 18px 22px 8px; }
+.b .add { width: 100%; min-height: 56px; border-radius: 12px; background: #1f5f9f; color: #fff; font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.b .add:active { background: #184d82; }
+.b .sizes button { font-size: 16px; border-radius: 12px; color: #1f5794; font-weight: 500; }
+.b .nav { border-top: 1px solid #dce5ea; }
+.b .nav button { color: #566b78; }
+.b .nav [aria-current] { color: #1f5794; font-weight: 600; }
+
+/* C: bold and game-like */
+.c { background: #2b35d8; color: #fff; font-family: Nunito, sans-serif; font-weight: 800; }
+.c .hello, .c .amount, .c .add { font-family: "Lilita One", sans-serif; font-weight: 400; }
+.c .hello { font-size: 24px; }
+.c .streak { background: #ffd22e; color: #1c1a4a; border-radius: 12px; padding: 7px 12px; font-size: 16px; }
+.c .stage { flex: 1; min-height: 0; display: grid; justify-items: center; align-content: center; }
+.c .stage svg { width: 212px; height: 226px; }
+.c .hop { animation: hop .5s; }
+@keyframes hop { 35% { transform: translateY(-26px) scale(.96,1.06); } 75% { transform: scale(1.06,.94); } }
+.c .amount { font-size: 38px; text-align: center; line-height: 1.05; }
+.c .sub { font-size: 17px; text-align: center; margin-top: 4px; }
+.c .cups { display: flex; justify-content: center; gap: 7px; margin: 14px 0 18px; }
+.c .cup { width: 28px; height: 34px; clip-path: polygon(0 0,100% 0,84% 100%,16% 100%); background: #151b8f; position: relative; }
+.c .cup i { position: absolute; inset: auto 0 0; background: #4fe0ff; transition: height .4s; }
+.c .controls { padding: 0 20px 16px; }
+.c .add { width: 100%; min-height: 66px; border-radius: 20px; background: #ffd22e; color: #1c1a4a; font-size: 25px; box-shadow: 0 7px 0 #d39a00; margin-bottom: 18px; }
+.c .sizes button { background: #4a55f5; border-radius: 14px; box-shadow: 0 5px 0 #151b8f; font-size: 16px; }
+.c .add:active, .c .sizes button:active { transform: translateY(5px); box-shadow: 0 1px 0 #151b8f; }
+.c .nav { background: #fff; color: #55557f; }
+.c .nav [aria-current] { color: #2b35d8; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M12 3c1 3 6 7 6 11.5a6 6 0 0 1-12 0C6 10 11 6 12 3Z"/></symbol>
+  <symbol id="hist" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
+  <symbol id="badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.500 14-1.500 7 5-3 5 3-1.500-7"/></symbol>
+  <symbol id="set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></symbol>
+</svg>
+
+<header class="intro">
+  <h1>HydroPal: pick a home screen style</h1>
+  <p>Same screen, three looks. The add buttons and Undo work, so tap them and watch the droplet.</p>
+</header>
+
+<main class="styles">
+  <section class="option"><h2>A. Soft and playful</h2>
+    <div class="phone a" data-style="a">
+      <div class="top"><div class="hello">Hi Sam,<br>nice sipping!</div><div class="streak">4-day streak</div></div>
+      <div class="stage">
+        <svg viewBox="0 0 220 260" role="img" aria-label="Smiling droplet, partly filled">
+          <defs><clipPath id="drop"><path d="M112 14C124 52 204 104 204 166c0 52-42 82-94 82s-94-30-94-82C16 104 100 56 112 14Z"/></clipPath></defs>
+          <path d="M112 14C124 52 204 104 204 166c0 52-42 82-94 82s-94-30-94-82C16 104 100 56 112 14Z" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+          <g clip-path="url(#drop)"><g class="level"><path d="M-60 10q35-18 70 0t70 0 70 0 70 0 70 0V300H-60Z" fill="#8edfe3"/><path d="M-90 20q35-16 70 0t70 0 70 0 70 0 70 0V300H-90Z" fill="#54c5d2"/></g></g>
+          <ellipse cx="76" cy="160" rx="10" ry="13" fill="#12454f"/><ellipse cx="144" cy="160" rx="10" ry="13" fill="#12454f"/>
+          <circle cx="79" cy="155" r="4" fill="#fff"/><circle cx="147" cy="155" r="4" fill="#fff"/>
+          <ellipse cx="55" cy="182" rx="13" ry="8" fill="#ffab7e"/><ellipse cx="165" cy="182" rx="13" ry="8" fill="#ffab7e"/>
+          <path d="M95 177q15 20 30 0Z" fill="#12454f" stroke="#12454f" stroke-width="5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="pool">
+        <div class="amount"><span data-amount></span> ml</div>
+        <p class="sub"><span data-left></span>. <span data-next="Next sip at 2:40 PM"></span></p>
+        <button class="add" data-add="250">Add 250 ml</button>
+        <div class="sizes"><button data-add="150">150</button><button data-add="350">350</button><button data-add="500">500</button><button>Other</button></div>
+      </div>
+      <nav class="nav"></nav>
+    </div>
+  </section>
+
+  <section class="option"><h2>B. Clean and calm</h2>
+    <div class="phone b" data-style="b">
+      <div class="jug">
+        <div class="top"><div class="hello">Today</div><div>4-day streak</div></div>
+        <div class="read"><div class="amount"><span data-amount></span></div><p class="sub">ml so far. <span data-left></span>.<br><span data-next="Next reminder 2:40 PM"></span></p></div>
+        <div class="water">
+          <svg viewBox="0 0 220 260" role="img" aria-label="Small droplet floating on the water line">
+            <path d="M112 14C124 52 204 104 204 166c0 52-42 82-94 82s-94-30-94-82C16 104 100 56 112 14Z" fill="#4b93d3"/>
+            <circle cx="80" cy="160" r="10" fill="#0f2d47"/><circle cx="140" cy="160" r="10" fill="#0f2d47"/>
+            <path d="M94 184q16 14 32 0" fill="none" stroke="#0f2d47" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div data-ticks></div>
+      </div>
+      <div class="controls">
+        <button class="add" data-add="250">Add 250 ml</button>
+        <div class="sizes"><button data-add="150">150</button><button data-add="350">350</button><button data-add="500">500</button><button>Other</button></div>
+      </div>
+      <nav class="nav"></nav>
+    </div>
+  </section>
+
+  <section class="option"><h2>C. Bold and game-like</h2>
+    <div class="phone c" data-style="c">
+      <div class="top"><div class="hello">Let's go, Sam!</div><div class="streak">4-day streak</div></div>
+      <div class="stage">
+        <svg viewBox="0 0 260 280" role="img" aria-label="Cheering droplet with arms and legs">
+          <g fill="none" stroke="#1c1a4a" stroke-width="11" stroke-linecap="round"><path d="M104 232v32h-14M156 232v32h14M50 160 18 116M210 160l32-44"/></g>
+          <path d="M132 16C142 50 214 98 214 158c0 50-38 80-84 80s-84-30-84-80C46 98 122 54 132 16Z" fill="#4fe0ff" stroke="#1c1a4a" stroke-width="9" stroke-linejoin="round"/>
+          <path d="M70 152c2-20 14-36 26-48" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+          <ellipse cx="106" cy="150" rx="17" ry="20" fill="#fff"/><ellipse cx="156" cy="150" rx="17" ry="20" fill="#fff"/>
+          <circle cx="110" cy="152" r="10" fill="#1c1a4a"/><circle cx="152" cy="152" r="10" fill="#1c1a4a"/>
+          <path d="M104 182h54c0 36-54 36-54 0Z" fill="#1c1a4a"/><path d="M116 203q15-12 30 0-15 12-30 0Z" fill="#ff5d7a"/>
+        </svg>
+      </div>
+      <div class="controls">
+        <div class="amount"><span data-amount></span> / 2,200 ml</div>
+        <p class="sub"><span data-left></span>. <span data-next="Next up at 2:40 PM"></span></p>
+        <div class="cups" role="img" aria-label="Cups filled today"></div>
+        <button class="add" data-add="250">Drink 250 ml</button>
+        <div class="sizes"><button data-add="150">150</button><button data-add="350">350</button><button data-add="500">500</button><button>Other</button></div>
+      </div>
+      <nav class="nav"></nav>
+    </div>
+  </section>
+</main>
+
+<script>
+const GOAL = 2200, START = 1250, CUP = 250, JUG_MAX = 3800;
+const NAV = [["home", "Home"], ["hist", "History"], ["badge", "Badges"], ["set", "Settings"]];
+const fmt = n => n.toLocaleString("en-US");
+
+document.querySelectorAll(".phone").forEach(phone => {
+  const $ = s => phone.querySelector(s);
+  let total = START, last = 0, timer;
+
+  $(".nav").innerHTML = NAV.map(([id, name], i) =>
+    `<button ${i ? "" : 'aria-current="page"'}><svg aria-hidden="true"><use href="#${id}"/></svg>${name}</button>`).join("");
+  phone.insertAdjacentHTML("beforeend", '<div class="undo" role="status"><span></span><button>Undo</button></div>');
+  if ($("[data-ticks]")) $("[data-ticks]").innerHTML = [500, 1000, 1500, 2000, GOAL].map(v =>
+    `<div class="tick ${v === GOAL ? "goal" : ""}" style="bottom:${v / JUG_MAX * 100}%"><span>${v === GOAL ? "Goal " : ""}${fmt(v)}</span></div>`).join("");
+  if ($(".cups")) $(".cups").innerHTML = '<div class="cup"><i></i></div>'.repeat(Math.ceil(GOAL / CUP));
+
+  function render() {
+    $("[data-amount]").textContent = fmt(total);
+    $("[data-left]").textContent = total >= GOAL ? "Goal reached" : `${fmt(GOAL - total)} ml to go`;
+    const next = $("[data-next]");
+    next.textContent = total >= GOAL ? "See you tomorrow" : next.dataset.next;
+    const share = Math.min(total / GOAL, 1);
+    if ($(".level")) $(".level").style.transform = `translateY(${248 - share * 246}px)`;
+    if ($(".water")) $(".water").style.height = `${Math.min(total / JUG_MAX, .88) * 100}%`;
+    phone.querySelectorAll(".cup i").forEach((c, i) => {
+      const size = Math.min(CUP, GOAL - i * CUP);
+      c.style.height = `${Math.max(0, Math.min(1, (total - i * CUP) / size)) * 100}%`;
+    });
+  }
+  phone.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+    last = +b.dataset.add; total += last; render();
+    $(".undo span").textContent = `Added ${last} ml`;
+    $(".undo").classList.add("on");
+    clearTimeout(timer); timer = setTimeout(() => $(".undo").classList.remove("on"), 4000);
+    const hero = $(".stage svg");
+    if (hero && phone.dataset.style === "c") { hero.classList.remove("hop"); void hero.getBoundingClientRect(); hero.classList.add("hop"); }
+  });
+  $(".undo button").onclick = () => { total -= last; last = 0; $(".undo").classList.remove("on"); render(); };
+  render();
+});
+</script>
+</body>
+</html>

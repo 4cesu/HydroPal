@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phase 0 in progress.**
+Status: **plan approved 2026-12-23. Phase 0 done, Phase 1 in progress.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -31,7 +31,8 @@ internet use is asking GitHub whether a newer version exists, and downloading it
 | Drinks | Water plus other drinks | Chosen |
 | Extras | Notification quick-add, streaks and badges, home screen widget | Chosen |
 | Backup | Save and restore a backup file | Chosen |
-| Look | User picks from 3 mock-up styles in Phase 1 | Chosen |
+| Look | Style A, soft and playful (`design/mockups/home-styles.html`) | Chosen |
+| Uploads | Push to GitHub when a phase is finished | Chosen |
 | Release | APK on GitHub Releases, updates from inside the app | Chosen |
 | Audience | The user and friends only. Never the Play Store | Chosen |
 | Repo | One public repo for code and releases: `4cesu/HydroPal` | Chosen, created |
@@ -86,6 +87,7 @@ Example: female, 54 kg, moderate, hot = 1600 × 0.9 + 250 + 500 = 2190, rounded 
 
 ### 3.3 Home and logging
 - Droplet fills with today's progress. Shows amount, goal and time of next reminder.
+- **What is left** is the most prominent number: ml to go, plus how many usual cups that is.
 - One big button logs your usual cup. Other sizes: 150, 250, 350, 500 ml, or custom (1 to 2000 ml).
 - Every log shows **Undo**. Today's list allows edit and delete.
 - Drinks and how much counts toward the goal (our estimates, shown in the app):
@@ -233,8 +235,8 @@ differently under them must be tested then.
 
 Work in order. A phase is finished only when its "Done when" is true. Then tick it here.
 
-- [ ] **Phase 0: Setup.** Project skeleton, `.gitignore`, README. Check the Java setup: Android
-      Studio's bundled Java gave an error on 2026-12-23. (GitHub repo already created.)
+- [x] **Phase 0: Setup.** Project skeleton, `.gitignore`, README. Android Studio's bundled Java is
+      broken on this PC, so builds use JDK 24. (GitHub repo already created.)
       *Done when:* an empty app opens on the emulator and tests run.
 - [ ] **Phase 1: Look.** Home screen mock-up in 3 styles: soft and playful, clean and calm, bold and
       game-like. User picks one. Then mock up the other screens, tablet layouts, mascot moods and icon.

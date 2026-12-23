@@ -1,5 +1,6 @@
 package com.hydropal.app.ui
 
+import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -11,10 +12,13 @@ import java.util.Locale
 /** 1:05 PM or 13:05, following the device's own clock setting. */
 @Composable
 fun rememberTimeFormat(): (LocalTime) -> String {
-    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
-    return remember(is24Hour) {
-        val format = DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", Locale.US)
-        val text: (LocalTime) -> String = { it.format(format) }
-        text
-    }
+    val context = LocalContext.current
+    val is24Hour = DateFormat.is24HourFormat(context)
+    return remember(is24Hour) { timeFormat(context) }
+}
+
+/** The same format for places without Compose, such as the widget. */
+fun timeFormat(context: Context): (LocalTime) -> String {
+    val format = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", Locale.US)
+    return { it.format(format) }
 }

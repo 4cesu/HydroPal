@@ -3,7 +3,7 @@
 A cute Android water tracker for phones and tablets, with a water droplet for a mascot.
 It works out a daily goal for you, reminds you to drink, and shows how you are doing over time.
 
-**Status:** version 1.0.0 is out. [Download it here](https://github.com/4cesu/HydroPal/releases/latest).
+**Status:** version 1.1.0 is out. [Download it here](https://github.com/4cesu/HydroPal/releases/latest).
 
 ## What it does
 

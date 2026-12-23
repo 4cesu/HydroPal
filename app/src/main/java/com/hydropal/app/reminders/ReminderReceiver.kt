@@ -17,9 +17,15 @@ class ReminderReceiver : BroadcastReceiver() {
         container.scope.launch {
             try {
                 when (intent.action) {
-                    ACTION_ALARM -> container.reminders.onAlarm()
+                    ACTION_ALARM -> {
+                        container.reminders.onAlarm()
+                        container.widget.update()
+                    }
                     ACTION_ADD -> container.reminders.addUsualCup()
-                    ACTION_SNOOZE -> container.reminders.snooze()
+                    ACTION_SNOOZE -> {
+                        container.reminders.snooze()
+                        container.widget.update()
+                    }
                     else -> container.refreshOutsideApp() // Restart, app update, clock or time zone change.
                 }
             } catch (e: CancellationException) {

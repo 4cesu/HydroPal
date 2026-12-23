@@ -26,12 +26,21 @@ import com.hydropal.app.data.ThemeChoice
 import com.hydropal.app.data.Today
 import com.hydropal.app.reminders.ReminderReceiver
 import com.hydropal.app.ui.components.drawDroplet
+import com.hydropal.app.ui.timeFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Redraws every HydroPal widget from the same data as the app and the reminder. */
-class WidgetUpdater(private val context: Context, private val hydration: Hydration) {
+class WidgetUpdater(
+    private val context: Context,
+    private val hydration: Hydration,
+    /** Null when no reminder will be shown. */
+    private val nextReminder: () -> Instant?,
+) {
     private val manager: AppWidgetManager? = AppWidgetManager.getInstance(context)
 
     suspend fun update() {
@@ -40,15 +49,49 @@ class WidgetUpdater(private val context: Context, private val hydration: Hydrati
         if (ids.isEmpty()) return
         val today = hydration.observeToday().first()
         val droplet = drawToBitmap(today)
+        val next = nextReminder().takeIf { today.settings.onboardingDone }
         ids.forEach { id ->
-            val width = widgets.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, WIDE_FROM_DP)
+            val options = widgets.getAppWidgetOptions(id)
+            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, WIDE_FROM_DP)
             val layout = if (width >= WIDE_FROM_DP) R.layout.widget_wide else R.layout.widget_small
-            val height = widgets.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, ROOMY_FROM_DP)
-            val roomy = layout == R.layout.widget_wide || height >= ROOMY_FROM_DP * context.resources.configuration.fontScale
-            val views = views(layout, today, droplet)
-            views.setViewVisibility(R.id.widget_cups, if (roomy) View.VISIBLE else View.GONE)
-            widgets.updateAppWidget(id, views)
+            // Launchers report the landscape height as the minimum and the portrait height as the maximum.
+            val landscapeHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, SMALL_TWO_LINES_FROM_DP)
+            val portraitHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, landscapeHeight)
+            val landscape = views(layout, today, droplet).apply { showDetails(layout, landscapeHeight, next) }
+            val portrait = views(layout, today, droplet).apply { showDetails(layout, portraitHeight, next) }
+            widgets.updateAppWidget(id, RemoteViews(landscape, portrait))
         }
+    }
+
+    private fun RemoteViews.showDetails(layout: Int, height: Int, next: Instant?) {
+        if (next != null) setNextReminder(next, wide = layout == R.layout.widget_wide)
+        val lines = detailLines(layout, height / context.resources.configuration.fontScale)
+        // With room for one line, the reminder wins: the cups only repeat the amount above.
+        val cupsFit = lines >= if (next == null) 1 else 2
+        setViewVisibility(R.id.widget_next, if (next != null && lines >= 1) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_cups, if (cupsFit) View.VISIBLE else View.GONE)
+    }
+
+    /** How many lines of small text fit between the amount and the button. */
+    private fun detailLines(layout: Int, height: Float): Int {
+        val wide = layout == R.layout.widget_wide
+        return when {
+            height >= if (wide) WIDE_TWO_LINES_FROM_DP else SMALL_TWO_LINES_FROM_DP -> 2
+            wide || height >= ROOMY_FROM_DP -> 1
+            else -> 0
+        }
+    }
+
+    private fun RemoteViews.setNextReminder(at: Instant, wide: Boolean) {
+        val local = at.atZone(ZoneId.systemDefault())
+        val clock = timeFormat(context)(local.toLocalTime())
+        val tomorrow = local.toLocalDate() > LocalDate.now()
+        val text = when {
+            wide -> if (tomorrow) "Reminder tomorrow ~$clock" else "Reminder ~$clock"
+            else -> if (tomorrow) "Tomorrow ~$clock" else "Next ~$clock"
+        }
+        setTextViewText(R.id.widget_next, text)
+        setContentDescription(R.id.widget_next, "Next reminder ${if (tomorrow) "tomorrow " else ""}around $clock")
     }
 
     private fun views(layout: Int, today: Today, droplet: Bitmap) = RemoteViews(context.packageName, layout).apply {
@@ -83,7 +126,7 @@ class WidgetUpdater(private val context: Context, private val hydration: Hydrati
             ThemeChoice.DARK -> R.drawable.widget_background_dark to R.color.dark_ink
         }
         setInt(R.id.widget_root, "setBackgroundResource", background)
-        listOf(R.id.widget_left, R.id.widget_cups).forEach { text ->
+        listOf(R.id.widget_left, R.id.widget_cups, R.id.widget_next).forEach { text ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setColor(text, "setTextColor", ink) else setTextColor(text, context.getColor(ink))
         }
     }
@@ -100,6 +143,8 @@ class WidgetUpdater(private val context: Context, private val hydration: Hydrati
     private companion object {
         const val WIDE_FROM_DP = 200
         const val ROOMY_FROM_DP = 150
+        const val WIDE_TWO_LINES_FROM_DP = 150
+        const val SMALL_TWO_LINES_FROM_DP = 170
         const val DROPLET_WIDTH = 228
         const val DROPLET_HEIGHT = 260
     }
@@ -116,7 +161,7 @@ class HydroWidgetProvider : AppWidgetProvider() {
         val pending = goAsync()
         container.scope.launch {
             try {
-                container.widget.update()
+                container.refreshOutsideApp() // Also plans the reminder, which a freshly started process does not know yet.
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

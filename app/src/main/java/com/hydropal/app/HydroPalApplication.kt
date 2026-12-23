@@ -38,9 +38,10 @@ class AppContainer(context: Context) {
 
     val drinks = DrinkRepository(HydroPalDatabase.create(context).drinkDao())
     val hydration = Hydration(drinks, SettingsRepository(dataStore), DeviceTime)
-    val reminders = Reminders(context, hydration, ReminderStore(dataStore), ReminderNotifier(context), DeviceTime)
+    private val notifier = ReminderNotifier(context)
+    val reminders = Reminders(context, hydration, ReminderStore(dataStore), notifier, DeviceTime)
 
-    val widget = WidgetUpdater(context, hydration)
+    val widget = WidgetUpdater(context, hydration) { reminders.nextAt.value?.takeIf { notifier.canShow() } }
 
     val updater = Updater(
         client = UpdateClient(BuildConfig.UPDATE_URL, allowHttp = BuildConfig.DEBUG),

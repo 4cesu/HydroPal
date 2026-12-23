@@ -20,9 +20,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        // Repairs reminders after Android stopped the app or cleared its alarm.
+    override fun onResume() {
+        super.onResume()
+        // Repairs reminders after Android stopped the app or cleared its alarm, and after notifications were allowed.
         container.scope.launch {
             container.refreshOutsideApp()
             if (container.hydration.settings.first().onboardingDone) container.updater.checkIfDue()

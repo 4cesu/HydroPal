@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 to 7 done, v1.0.0 published 2026-12-23. Still open from Phase 8: real-device test, key backup, developer account choice.**
+Status: **plan approved 2026-12-23. Phases 0 to 7 done, v1.0.0 and v1.1.0 published 2026-12-23. Still open from Phase 8: real-device test, key backup, developer account choice.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -137,8 +137,8 @@ These are notifications made on the device. They work offline.
 - Streaks and badges are calculated from history, so edits keep them correct.
 
 ### 3.7 Home screen widget
-- Droplet, today's amount and goal, and a **+ usual cup** button. Resizable, small and wide.
-- Updates on every log and at the start of a new day.
+- Droplet, today's amount and goal, next reminder time, and a **+ usual cup** button. Resizable, small and wide.
+- Updates on every log, reminder and snooze, and at the start of a new day. The reminder line hides when no reminder will come.
 
 ### 3.8 In-app updates
 1. On opening, at most once every 12 hours, the app asks GitHub for the latest release. Settings

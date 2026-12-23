@@ -38,6 +38,16 @@
         android:textSize="14sp" />
 
     <TextView
+        android:id="@+id/widget_next"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Next ~1:15 PM"
+        android:textColor="@color/widget_ink"
+        android:textSize="14sp" />
+
+    <TextView
         android:id="@+id/widget_add"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

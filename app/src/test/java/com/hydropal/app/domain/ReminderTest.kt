@@ -134,8 +134,14 @@ class ReminderTest {
     }
 
     @Test
-    fun `clock moved back does not stretch the fast drinking pause`() {
-        assertEquals(at("11:00"), next(at("10:00"), listOf(drink("20:00", 1100)), goal = 5000))
+    fun `drinks ahead of a clock that was moved back do not hold reminders off`() {
+        assertEquals(at("10:00"), next(at("10:00"), listOf(drink("20:00", 1100)), goal = 5000))
+        // Timed from the 10:00 reminder, so waiting does not move it. 12 hours, 3900 ml is 16 cups: 45 minutes.
+        assertEquals(at("10:45"), next(at("10:30"), listOf(drink("20:00", 1100)), goal = 5000, lastReminder = at("10:00")))
+        assertEquals(
+            at("10:15"),
+            next(at("10:05"), listOf(drink("20:00")), lastReminder = at("10:00"), snoozedUntil = at("10:15")),
+        )
     }
 
     @Test

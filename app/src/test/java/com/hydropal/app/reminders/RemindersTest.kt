@@ -3,7 +3,9 @@ package com.hydropal.app.reminders
 import android.app.AlarmManager
 import android.app.Application
 import android.app.NotificationManager
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.hydropal.app.data.DrinkRepository
@@ -13,6 +15,7 @@ import com.hydropal.app.data.SettingsRepository
 import com.hydropal.app.data.TimeSource
 import com.hydropal.app.domain.DrinkType
 import java.io.File
+import java.io.IOException
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -21,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -34,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -68,6 +73,7 @@ class RemindersTest {
         reminders = Reminders(context, hydration, ReminderStore(store), ReminderNotifier(context), time)
         hydration.onChanged = { reminders.reschedule() }
         shadowOf(notifications).setNotificationsEnabled(true)
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
         hydration.changeSettings { it.copy(onboardingDone = true, remindersOn = true, nickname = "Sam") }
     }
 
@@ -170,5 +176,95 @@ class RemindersTest {
 
         assertNull(shown())
         assert(alarm()!! >= at("2026-12-23T14:00"))
+    }
+
+    @Test
+    fun `alarm is exact, and falls back when Android does not allow that`() = runBlocking {
+        assertEquals(0L, alarms.scheduledAlarms.single().windowLengthMs)
+        assert(alarms.scheduledAlarms.single().isAllowWhileIdle)
+
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        reminders.reschedule()
+
+        assertEquals(at("2026-12-23T13:15"), alarm())
+        assert(alarms.scheduledAlarms.single().windowLengthMs != 0L)
+    }
+
+    @Test
+    fun `reminders keep coming after the clock is moved back`() = runBlocking {
+        clock = "2026-12-23T20:00"
+        hydration.log(DrinkType.WATER, 250)
+        clock = LocalDateTime.ofInstant(alarm(), zone).toString()
+        reminders.onAlarm()
+        clock = "2026-12-23T10:00"
+        reminders.reschedule()
+
+        repeat(2) {
+            notifications.cancelAll()
+            clock = LocalDateTime.ofInstant(alarm(), zone).toString()
+            reminders.onAlarm()
+            assertNotNull("No reminder at $clock", shown())
+        }
+        assert(at(clock) < at("2026-12-23T16:01"))
+    }
+
+    @Test
+    fun `clock moved back does not stretch a snooze`() = runBlocking {
+        clock = "2026-12-23T20:00"
+        reminders.onAlarm()
+        reminders.snooze()
+        clock = "2026-12-23T10:00"
+
+        reminders.reschedule()
+
+        assertEquals(at("2026-12-23T10:15"), alarm())
+    }
+
+    @Test
+    fun `snoozing a test reminder works after a drink`() = runBlocking {
+        hydration.log(DrinkType.WATER, 250)
+        clock = "2026-12-23T12:05"
+        reminders.showTest()
+
+        reminders.snooze()
+
+        assertEquals(at("2026-12-23T12:20"), alarm())
+    }
+
+    @Test
+    fun `reminders ignored yesterday do not slow down today`() = runBlocking {
+        repeat(5) {
+            clock = LocalDateTime.ofInstant(alarm(), zone).toString()
+            reminders.onAlarm()
+        }
+        clock = "2026-12-24T07:00"
+
+        reminders.onAlarm()
+
+        // 15 hours left, 8 cups: 112.5 minutes.
+        assertEquals(at("2026-12-24T08:52:30"), alarm())
+    }
+
+    @Test
+    fun `a failing alarm tries again instead of ending all reminders`() = runBlocking {
+        clock = "2026-12-23T13:15"
+        val broken = Reminders(
+            context,
+            Hydration(DrinkRepository(database.drinkDao()), SettingsRepository(FailingStore), time),
+            ReminderStore(FailingStore), ReminderNotifier(context), time,
+        )
+
+        assert(runCatching { broken.onAlarm() }.isFailure)
+        assertEquals(at("2026-12-23T13:30"), alarm())
+
+        // After a restart no alarm is left, so planning must recover too.
+        clock = "2026-12-23T14:00"
+        assert(runCatching { broken.reschedule() }.isFailure)
+        assertEquals(at("2026-12-23T14:15"), alarm())
+    }
+
+    private object FailingStore : DataStore<Preferences> {
+        override val data = flow<Preferences> { throw IOException("Disk trouble") }
+        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) = throw IOException("Disk trouble")
     }
 }

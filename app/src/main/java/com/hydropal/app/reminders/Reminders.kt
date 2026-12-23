@@ -2,6 +2,7 @@ package com.hydropal.app.reminders
 
 import android.app.AlarmManager
 import android.content.Context
+import android.os.Build
 import com.hydropal.app.data.Hydration
 import com.hydropal.app.data.TimeSource
 import com.hydropal.app.data.Today
@@ -33,9 +34,13 @@ class Reminders(
     val nextAt: StateFlow<Instant?> = _nextAt.asStateFlow()
 
     /** Call after anything that could change the next reminder. */
-    suspend fun reschedule() = mutex.withLock { plan(hydration.observeToday().first()) }
+    suspend fun reschedule() = mutex.withLock {
+        setRetryAlarm()
+        plan(hydration.observeToday().first())
+    }
 
     suspend fun onAlarm() = mutex.withLock {
+        setRetryAlarm()
         val today = hydration.observeToday().first()
         val history = refreshed(today) ?: return@withLock plan(today)
         // The alarm may be out of date, for example when something was logged a moment ago.
@@ -60,7 +65,9 @@ class Reminders(
     suspend fun snooze() {
         notifier.hide()
         mutex.withLock {
-            store.save(store.read().copy(snoozedUntil = time.now().plus(SNOOZE), unanswered = 0))
+            val now = time.now()
+            // Counts as a reminder shown now, so only a drink after this moment cancels the snooze.
+            store.save(store.read().copy(lastShownAt = now, snoozedUntil = now.plus(SNOOZE), unanswered = 0))
             plan(hydration.observeToday().first())
         }
     }
@@ -68,18 +75,32 @@ class Reminders(
     suspend fun showTest() = notifier.show(hydration.observeToday().first())
 
     private suspend fun plan(today: Today) {
-        val intent = ReminderReceiver.pendingIntent(context, ReminderReceiver.ACTION_ALARM)
         val history = refreshed(today)
         if (history == null) {
-            alarms.cancel(intent)
+            alarms.cancel(alarmIntent())
             notifier.hide()
             _nextAt.value = null
             return
         }
         val next = next(today, history)
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), intent)
+        setAlarm(next)
         _nextAt.value = next
     }
+
+    /** Replaced or cancelled by [plan]. Without it, one failure before that would end all reminders. */
+    private fun setRetryAlarm() = setAlarm(time.now().plus(RETRY))
+
+    /** Exact, because Android may deliver other alarms an hour late. Replaces the previous alarm. */
+    private fun setAlarm(at: Instant) {
+        val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
+        if (exactAllowed) {
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), alarmIntent())
+        } else {
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), alarmIntent())
+        }
+    }
+
+    private fun alarmIntent() = ReminderReceiver.pendingIntent(context, ReminderReceiver.ACTION_ALARM)
 
     /** Brings the history up to date with what was drunk since. Null when reminders are off. */
     private suspend fun refreshed(today: Today): ReminderHistory? {
@@ -88,13 +109,17 @@ class Reminders(
             if (saved != ReminderHistory()) store.save(ReminderHistory())
             return null
         }
-        val lastShown = saved.lastShownAt
-        val drank = lastShown != null && today.drinks.any { it.time > lastShown }
+        val now = time.now()
+        // Times ahead of now mean the clock was moved back. Saving them as now lets the next gap run out.
+        val lastShown = saved.lastShownAt?.coerceAtMost(now)
+        val drank = lastShown != null && today.drinks.any { it.time > lastShown && it.time <= now }
+        val shownToday = lastShown != null && today.settings.schedule.dayOf(lastShown, time.zone()) == today.day
         if (drank || today.goalMet) notifier.hide()
         val current = saved.copy(
-            enabledAt = saved.enabledAt ?: time.now(),
-            snoozedUntil = saved.snoozedUntil.takeUnless { drank },
-            unanswered = if (drank) 0 else saved.unanswered,
+            enabledAt = saved.enabledAt?.coerceAtMost(now) ?: now,
+            lastShownAt = lastShown,
+            snoozedUntil = saved.snoozedUntil?.coerceAtMost(now.plus(SNOOZE)).takeUnless { drank },
+            unanswered = if (drank || !shownToday) 0 else saved.unanswered,
         )
         if (current != saved) store.save(current)
         return current
@@ -118,6 +143,7 @@ class Reminders(
 
     private companion object {
         val SNOOZE: Duration = Duration.ofMinutes(15)
+        val RETRY: Duration = Duration.ofMinutes(15)
         val EARLY_ALARM_TOLERANCE: Duration = Duration.ofMinutes(1)
     }
 }

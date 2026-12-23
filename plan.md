@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **plan approved 2026-12-23. Phases 0 to 7 done, v1.0.0 and v1.1.0 published 2026-12-23. Still open from Phase 8: real-device test, key backup, developer account choice.**
+Status: **plan approved 2026-12-23. Phases 0 to 7 done, v1.0.0 and v1.1.0 published 2026-12-23, v1.1.1 published 2026-12-24. Still open from Phase 8: real-device test, key backup, developer account choice.**
 Written 2026-12-23.
 
 ## 1. What it is
@@ -113,12 +113,14 @@ These are notifications made on the device. They work offline.
 4. Next reminder = last drink or last reminder, whichever is later, plus the gap.
 5. Logging, undoing or changing settings recalculates it. Drinking after a snooze cancels the snooze.
 6. Goal reached: stop until tomorrow.
-7. Three reminders ignored in a row: use the longest gap until you log something.
+7. Three reminders ignored in a row: use the longest gap until you log something or a new day starts.
 
 - Notification buttons: **+ usual cup** and **Snooze 15 min**. A new reminder replaces the old one.
-- Only one alarm is ever set, using Android's `setAndAllowWhileIdle`. No special exact-alarm
-  permission needed. The trade-off is that a reminder may arrive some minutes late.
-- Rescheduled after restart, app update, clock change and time zone change.
+- Only one alarm is ever set, using Android's `setExactAndAllowWhileIdle`. Other alarms may arrive an
+  hour late. Android grants the exact-alarm permission by itself, without asking the user. Google Play
+  only allows it for alarm and calendar apps, so a Play release would need another solution.
+- Rescheduled after restart, app update, clock change and time zone change. If planning or
+  showing a reminder fails, it tries again 15 minutes later.
 - Settings: on/off, sound and vibration (opens Android's own screen), and a **Send test reminder** button.
 - Some brands kill background apps. Settings links to the battery screen with short advice.
 
@@ -204,7 +206,7 @@ Same tools as Pomocard and QuizRun, which are already on this PC.
 day rules, plain Kotlin), `reminders`, `update`, `widget`, `ui` (one folder per screen).
 The app, notification and widget all log through the same function.
 
-**Permissions:** notifications, run after restart, internet, install updates. Nothing else.
+**Permissions:** notifications, exact alarms, run after restart, internet, install updates. Nothing else.
 
 ## 6. Releases and signing
 

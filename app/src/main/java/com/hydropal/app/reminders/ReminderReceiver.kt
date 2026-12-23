@@ -26,7 +26,7 @@ class ReminderReceiver : BroadcastReceiver() {
                         container.reminders.snooze()
                         container.widget.update()
                     }
-                    else -> container.refreshOutsideApp() // Restart, app update, clock or time zone change.
+                    else -> container.refreshOutsideApp() // Restart, app update, clock, time zone or exact alarm change.
                 }
             } catch (e: CancellationException) {
                 throw e

@@ -37,23 +37,28 @@ fun nextReminder(state: ReminderState): Instant = with(state) {
     if (leftCups == 0) return firstTomorrow
 
     val planned = activeSnooze() ?: plannedTime(firstToday, endToday, leftCups)
-    // Drinks can carry a future time if the clock was moved back, so limit the pause too.
-    val pause = fastDrinkingPauseUntil(drinksToday)?.coerceAtMost(now.plus(FAST_DRINKING_WINDOW))
+    val pause = fastDrinkingPauseUntil(pastDrinks())
     val candidate = listOfNotNull(planned, pause, firstToday, now).max()
     return if (candidate < endToday) candidate else firstTomorrow
 }
 
+/**
+ * Drinks lie in the future if the clock was moved back. They still count towards the goal, but timing
+ * reminders from them would push each reminder ahead again and again, so none would ever be due.
+ */
+private fun ReminderState.pastDrinks(): List<Drink> = drinksToday.filter { it.time <= now }
+
 /** A snooze lasts until its reminder is shown, which clears it, or until something is drunk after the reminder. */
 private fun ReminderState.activeSnooze(): Instant? {
-    val drankSinceReminder = drinksToday.any { it.time > (lastReminderAt ?: Instant.MIN) }
+    val drankSinceReminder = pastDrinks().any { it.time > (lastReminderAt ?: Instant.MIN) }
     return snoozedUntil?.takeUnless { drankSinceReminder }
 }
 
 private fun ReminderState.plannedTime(firstToday: Instant, endToday: Instant, leftCups: Int): Instant {
-    // A time after now means the clock was moved back, so treat it as now.
+    // A reminder event after now means the clock was moved back, so treat it as now.
     // Drinks before wake time count, but reminder events from an earlier day do not.
     val reminderEvents = listOfNotNull(lastReminderAt, enabledAt).filter { it >= firstToday }
-    val lastEvent = (drinksToday.map { it.time } + reminderEvents)
+    val lastEvent = (pastDrinks().map { it.time } + reminderEvents)
         .maxOrNull()
         ?.coerceAtMost(now)
         ?: return firstToday
